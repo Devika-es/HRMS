@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Password123
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlvolume:/var/opt/mssql
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  hrms.gateway:
+    build:
+      context: .
+      dockerfile: backend/src/Gateway/HRMS.Gateway/Dockerfile
+    ports:
+      - "5000:80"
+    depends_on:
+      - identity.api
+      - employee.api
+      - workforce.api
+      - payroll.api
+      - talent.api
+
+  identity.api:
+    build:
+      context: .
+      dockerfile: backend/src/IdentityService/Identity.API/Dockerfile
+    ports:
+      - "5001:80"
+    depends_on:
+      - sqlserver
+      - rabbitmq
+      - redis
+
+  employee.api:
+    build:
+      context: .
+      dockerfile: backend/src/EmployeeService/Employee.API/Dockerfile
+    ports:
+      - "5002:80"
+    depends_on:
+      - sqlserver
+      - rabbitmq
+
+  workforce.api:
+    build:
+      context: .
+      dockerfile: backend/src/WorkforceService/Workforce.API/Dockerfile
+    ports:
+      - "5003:80"
+    depends_on:
+      - sqlserver
+      - rabbitmq
+
+  payroll.api:
+    build:
+      context: .
+      dockerfile: backend/src/PayrollService/Payroll.API/Dockerfile
+    ports:
+      - "5004:80"
+    depends_on:
+      - sqlserver
+
+  talent.api:
+    build:
+      context: .
+      dockerfile: backend/src/TalentService/Talent.API/Dockerfile
+    ports:
+      - "5005:80"
+    depends_on:
+      - sqlserver
+
+volumes:
+  sqlvolume:

@@ -1,0 +1,335 @@
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+.page-container {
+  padding: 24px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.tab-content {
+  padding: 20px 0;
+}
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+.leave-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leave-card {
+  border-radius: 12px !important;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.07) !important;
+}
+
+.pending-card {
+  border-left: 4px solid #f59e0b;
+}
+
+.leave-card.removing {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.leave-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.leave-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Employee identity row ───────────────────────────────────────────────── */
+.emp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.compact-emp-row {
+  margin-bottom: 14px;
+}
+
+.emp-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
+.emp-avatar-unknown {
+  background: #94a3b8;
+}
+
+.emp-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.emp-unknown {
+  color: #94a3b8;
+}
+
+.emp-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.emp-code {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6366f1;
+  background: #eef2ff;
+  padding: 1px 7px;
+  border-radius: 8px;
+  font-family: 'Courier New', monospace;
+}
+
+.emp-dot {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.emp-dept {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* ── Leave details ───────────────────────────────────────────────────────── */
+.leave-details-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.leave-type-badge {
+  font-size: 12px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #334155;
+  padding: 2px 10px;
+  border-radius: 10px;
+}
+
+.leave-type {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: #1e293b;
+}
+
+.leave-dates {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.leave-reason {
+  font-size: 13px;
+  color: #475569;
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.full-reason {
+  color: #334155;
+  line-height: 1.5;
+}
+
+.reason-label {
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px, 1fr));
+  gap: 10px 16px;
+  margin-top: 10px;
+}
+
+.detail-grid div {
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.detail-grid span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.detail-grid a {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.actioned {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.rejection-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.reject-inline {
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* ── Status chips ────────────────────────────────────────────────────────── */
+.status-chip {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-pending {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.status-approved {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.status-cancelled {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+/* ── Action buttons ──────────────────────────────────────────────────────── */
+.action-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.approve-btn {
+  background: #16a34a !important;
+  color: #fff !important;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────── */
+.empty {
+  color: #94a3b8;
+  padding: 32px 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .leave-row {
+    flex-direction: column;
+  }
+
+  .action-btns {
+    flex-direction: row;
+    align-self: flex-start;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reject-inline {
+    flex-direction: column;
+  }
+}
+
+/* ── Role badge (SystemAdmin-only leaves) ────────────────────────────────── */
+.role-badge {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ── No permission hint ──────────────────────────────────────────────────── */
+.no-permission-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.no-permission-hint .material-icons {
+  font-size: 16px;
+}
+
+.btn-icon {
+  font-size: 16px;
+  vertical-align: middle;
+  margin-right: 4px;
+}

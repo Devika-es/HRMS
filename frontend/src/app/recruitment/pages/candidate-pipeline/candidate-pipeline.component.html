@@ -1,0 +1,115 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Candidate Pipeline</h1>
+    <button mat-flat-button color="primary" (click)="showApplyForm = !showApplyForm" *ngIf="selectedJobId">
+      <span class="material-icons">person_add</span> Add Candidate
+    </button>
+  </div>
+
+  <!-- Job selector -->
+  <mat-card class="job-selector">
+    <mat-card-content>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Select Job</mat-label>
+        <mat-select (selectionChange)="loadPipeline($event.value)">
+          <mat-option *ngFor="let j of jobs" [value]="j['jobId'] ?? j.id">{{ j.title }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Add Candidate form -->
+  <mat-card *ngIf="showApplyForm" class="apply-card">
+    <mat-card-header><mat-card-title>Add Candidate</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="applyForm" (ngSubmit)="submitApplication()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Full Name</mat-label>
+            <input matInput formControlName="fullName" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" type="email" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Mobile</mat-label>
+            <input matInput formControlName="mobile" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Source</mat-label>
+            <mat-select formControlName="sourceChannel">
+              <mat-option value="Direct">Direct</mat-option>
+              <mat-option value="LinkedIn">LinkedIn</mat-option>
+              <mat-option value="Indeed">Indeed</mat-option>
+              <mat-option value="Referral">Referral</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="form-actions">
+          <button mat-button type="button" (click)="showApplyForm = false">Cancel</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="applyForm.invalid">Submit</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Pipeline legend — cumulative counts (how many reached each stage) -->
+  <div class="pipeline-legend" *ngIf="selectedJobId">
+    <div class="legend-item" *ngFor="let s of stageConfig">
+      <div class="legend-dot" [style.background]="s.color"></div>
+      <span>{{ s.label }}</span>
+      <span class="legend-count" [style.background]="s.color" [style.color]="'#fff'">
+        {{ getStageBadgeCount(s.key) }}
+      </span>
+    </div>
+  </div>
+
+  <app-loading-spinner [loading]="loading"></app-loading-spinner>
+
+  <!-- Kanban board -->
+  <div class="kanban" *ngIf="!loading && selectedJobId">
+    <div class="kanban-col" *ngFor="let s of stageConfig" [style.border-top-color]="s.color">
+      <div class="col-header" [style.color]="s.color">
+        <span class="col-title">{{ s.label }}</span>
+        <span class="col-count" [style.background]="s.color">{{ getCandidatesByStage(s.key).length }}</span>
+      </div>
+
+      <div class="candidate-card" *ngFor="let c of getCandidatesByStage(s.key)">
+        <div class="cand-avatar">{{ c.fullName[0] }}</div>
+        <div class="cand-info">
+          <div class="cand-name">{{ c.fullName }}</div>
+          <div class="cand-email">{{ c.email }}</div>
+          <div class="cand-source" *ngIf="c.sourceChannel">via {{ c.sourceChannel }}</div>
+        </div>
+        <div class="cand-actions">
+          <button class="action-btn offer-btn" (click)="sendOffer(c)"
+                  *ngIf="s.key === 'Interview'" title="Send offer letter">
+            <span class="material-icons">description</span>
+          </button>
+          <!-- Stage-specific forward actions -->
+          <button class="action-btn advance-btn" (click)="moveStage(c.id, s.next!)"
+                  *ngIf="s.next" [title]="'Move to ' + s.next">
+            <span class="material-icons">arrow_forward</span>
+          </button>
+          <span class="offer-wait" *ngIf="s.key === 'OfferExtended'">Awaiting candidate</span>
+          <!-- Reject (not for already rejected/hired) -->
+          <button class="action-btn reject-btn" (click)="moveStage(c.id, 'Rejected')"
+                  *ngIf="s.key !== 'Rejected' && s.key !== 'Hired' && s.key !== 'OfferDeclined'" title="Reject">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-col" *ngIf="getCandidatesByStage(s.key).length === 0">
+        <span class="material-icons empty-icon">inbox</span>
+        <span>No candidates</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="select-hint" *ngIf="!selectedJobId && !loading">
+    <span class="material-icons">arrow_upward</span>
+    Select a job above to view the candidate pipeline
+  </div>
+</div>

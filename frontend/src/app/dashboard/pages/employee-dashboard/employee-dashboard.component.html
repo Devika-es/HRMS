@@ -1,0 +1,246 @@
+<div class="dashboard-container">
+
+  <!-- ── Hero Banner ─────────────────────────────────────────────────────── -->
+  <div class="hero-banner">
+    <div class="hero-left">
+      <div class="hero-greeting">{{ greeting }},</div>
+      <div class="hero-name">{{ userName }}</div>
+      <div class="hero-designation" *ngIf="employeeProfile()">
+        {{ profileRole }} · {{ v(employeeProfile()?.department) }}
+      </div>
+      <div class="hero-role-badge">
+        <span class="material-icons badge-icon">verified</span>
+        Employee Workspace
+      </div>
+    </div>
+    <span class="material-icons hero-bg-icon">person</span>
+  </div>
+
+  <!-- ── Attendance + Quick Links ────────────────────────────────────────── -->
+  <div class="top-row">
+
+    <!-- Attendance Card -->
+    <div class="attendance-card">
+      <div class="attendance-header">
+        <span class="material-icons att-icon">access_time</span>
+        <span class="att-title">Today's Attendance</span>
+      </div>
+      <div class="clock-display">{{ currentTime() }}</div>
+
+      <div class="clock-status" [class.clocked-in]="clockedIn()" [class.clocked-out]="!clockedIn()">
+        <span class="material-icons status-dot-icon">
+          {{ clockedIn() ? 'radio_button_checked' : 'radio_button_unchecked' }}
+        </span>
+        {{ clockedIn() ? 'Clocked In Since ' + clockedInSince() : 'Not Clocked In' }}
+      </div>
+
+      <div class="punch-buttons">
+        <!-- Punch In: active (green) when not clocked in; greyed when already in -->
+        <button class="punch-btn punch-in-btn"
+                (click)="punchIn()"
+                [disabled]="clockedIn()"
+                [class.btn-active]="!clockedIn()"
+                [class.btn-disabled]="clockedIn()">
+          <span class="material-icons">login</span> Punch In
+        </button>
+        <!-- Punch Out: active (orange) when clocked in; greyed when not in -->
+        <button class="punch-btn punch-out-btn"
+                (click)="punchOut()"
+                [disabled]="!clockedIn()"
+                [class.btn-active]="clockedIn()"
+                [class.btn-disabled]="!clockedIn()">
+          <span class="material-icons">logout</span> Punch Out
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="quick-links-card">
+      <div class="panel-header">
+        <span class="material-icons panel-icon">flash_on</span>
+        <span class="panel-title">Quick Links</span>
+      </div>
+      <div class="quick-links-list">
+        <a routerLink="/leave/apply" class="quick-link green-link">
+          <div class="ql-icon-wrap green-bg"><span class="material-icons">event_busy</span></div>
+          <div class="ql-content">
+            <div class="ql-label">Apply Leave</div>
+            <div class="ql-sub">Request time off</div>
+          </div>
+          <span class="material-icons ql-arrow">chevron_right</span>
+        </a>
+        <a routerLink="/leave" class="quick-link blue-link">
+          <div class="ql-icon-wrap blue-bg"><span class="material-icons">history</span></div>
+          <div class="ql-content">
+            <div class="ql-label">Leave History</div>
+            <div class="ql-sub">View past requests</div>
+          </div>
+          <span class="material-icons ql-arrow">chevron_right</span>
+        </a>
+        <a routerLink="/attendance" class="quick-link purple-link">
+          <div class="ql-icon-wrap purple-bg"><span class="material-icons">calendar_month</span></div>
+          <div class="ql-content">
+            <div class="ql-label">Attendance Log</div>
+            <div class="ql-sub">Monthly records</div>
+          </div>
+          <span class="material-icons ql-arrow">chevron_right</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Leave Balance ────────────────────────────────────────────────────── -->
+  <div class="section-title">Leave Balance</div>
+
+  <!-- Loading skeleton -->
+  <div class="leave-row" *ngIf="leaveLoading()">
+    <div class="leave-card skeleton-card" *ngFor="let i of [1,2,3,4]">
+      <div class="skel skel-icon"></div>
+      <div class="skel skel-line"></div>
+      <div class="skel skel-num"></div>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div class="leave-error-card" *ngIf="!leaveLoading() && leaveError()">
+    <span class="material-icons">info_outline</span>
+    {{ leaveError() }}
+  </div>
+
+  <!-- Balance cards -->
+  <div class="leave-row" *ngIf="!leaveLoading() && !leaveError() && displayLeaveBalances().length > 0">
+    <div class="leave-card" *ngFor="let lb of displayLeaveBalances()">
+      <div class="leave-icon-wrap" [style.background]="lb.bg">
+        <span class="material-icons" [style.color]="lb.color">{{ lb.icon }}</span>
+      </div>
+      <div class="leave-info">
+        <div class="leave-type">{{ lb.leaveType }}</div>
+        <div class="leave-balance" [style.color]="lb.color">{{ lb.balance }}</div>
+        <div class="leave-used">{{ lb.used }} used of {{ lb.total }}</div>
+        <!-- Progress bar -->
+        <div class="leave-bar-track">
+          <div class="leave-bar-fill"
+               [style.width.%]="lb.total > 0 ? ((lb.total - lb.balance) / lb.total * 100) : 0"
+               [style.background]="lb.color">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── My Leave Requests ────────────────────────────────────────────────────── -->
+  <div class="section-title" *ngIf="recentLeaves().length > 0">My Leave Requests</div>
+  
+  <div class="leave-row" *ngIf="recentLeavesLoading()">
+    <div class="leave-card skeleton-card" *ngFor="let i of [1,2]">
+      <div class="skel skel-line"></div>
+      <div class="skel skel-line"></div>
+    </div>
+  </div>
+
+  <div class="leave-row" *ngIf="!recentLeavesLoading() && recentLeaves().length > 0">
+    <div class="leave-card leave-history-card" *ngFor="let req of recentLeaves()" style="flex: 1; padding: 16px; border-radius: 12px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; flex-direction: column; gap: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-weight: 500; color: #1e293b;">{{ req.leaveType }}</div>
+        <div [ngClass]="'status-' + req.status.toLowerCase()" style="font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: 600;">
+          {{ req.status }}
+        </div>
+      </div>
+      <div style="font-size: 0.85rem; color: #475569;">
+        {{ req.startDate | date:'MMM d' }} - {{ req.endDate | date:'MMM d, yyyy' }}
+      </div>
+      <div style="font-size: 0.85rem; color: #64748b; font-style: italic;" *ngIf="req.reason">
+        "{{ req.reason }}"
+      </div>
+    </div>
+  </div>
+
+  <!-- ── My Profile Card (replaces "This Week") ──────────────────────────── -->
+  <div class="section-title">My Profile</div>
+
+  <!-- Profile skeleton -->
+  <div class="profile-card" *ngIf="profileLoading()">
+    <div class="profile-card-left">
+      <div class="skel skel-avatar"></div>
+      <div class="skel skel-line" style="width:120px;margin-top:12px"></div>
+      <div class="skel skel-line" style="width:80px;margin-top:8px"></div>
+    </div>
+    <div class="profile-card-right">
+      <div class="profile-detail-grid">
+        <div class="skel skel-line" *ngFor="let i of [1,2,3,4,5,6]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile card -->
+  <div class="profile-card" *ngIf="!profileLoading() && employeeProfile()">
+    <div class="profile-card-left">
+      <div class="profile-avatar-lg">{{ profileInitials }}</div>
+      <div class="profile-name-lg">{{ profileName }}</div>
+      <div class="profile-role-lg">{{ profileRole }}</div>
+      <div class="profile-badges">
+        <span class="emp-code-badge">{{ v(employeeProfile()?.employeeCode) }}</span>
+        <span class="status-badge-sm" [ngClass]="'status-' + (employeeProfile()?.status ?? 'active').toLowerCase()">
+          {{ v(employeeProfile()?.status) }}
+        </span>
+      </div>
+      <!-- Profile completion bar -->
+      <div class="completion-wrap">
+        <div class="completion-bar-track">
+          <div class="completion-bar-fill" [style.width.%]="profileCompletion"></div>
+        </div>
+        <div class="completion-label">{{ profileCompletionLabel }}</div>
+      </div>
+      <button class="btn-edit-profile" routerLink="/ess/profile">
+        <span class="material-icons">edit</span> Edit Profile
+      </button>
+    </div>
+
+    <div class="profile-card-right">
+      <div class="profile-detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">Work Email</span>
+          <span class="detail-value">{{ v(employeeProfile()?.email) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Phone</span>
+          <span class="detail-value">{{ v(employeeProfile()?.phone) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Department</span>
+          <span class="detail-value">{{ v(employeeProfile()?.department) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Branch</span>
+          <span class="detail-value">{{ v(employeeProfile()?.branch) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Joined</span>
+          <span class="detail-value">
+            {{ employeeProfile()?.joiningDate ? (employeeProfile()?.joiningDate | date:'dd MMM yyyy') : '—' }}
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Reporting Manager</span>
+          <span class="detail-value">{{ v(employeeProfile()?.reportingManagerName) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Employment Type</span>
+          <span class="detail-value">{{ v(employeeProfile()?.employmentType) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Employee Code</span>
+          <span class="detail-value mono">{{ v(employeeProfile()?.employeeCode) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile unavailable -->
+  <div class="leave-error-card" *ngIf="!profileLoading() && !employeeProfile()">
+    <span class="material-icons">person_off</span>
+    Profile data unavailable. Contact HR.
+  </div>
+
+</div>

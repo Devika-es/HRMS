@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+* { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
+
+.dashboard-container { padding: 28px 32px; max-width: 1220px; background: #f0f2f5; min-height: 100vh; }
+
+.admin-top-strip {
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #1e40af 100%);
+  border-radius: 20px; padding: 32px 40px; margin-bottom: 24px;
+  color: white; box-shadow: 0 8px 32px rgba(15,23,42,0.35);
+}
+.strip-greeting { font-size: 14px; opacity: 0.7; margin-bottom: 4px; }
+.strip-name { font-size: 30px; font-weight: 800; margin-bottom: 0; }
+.strip-date { font-size: 13px; opacity: 0.62; margin-top: 6px; }
+.strip-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 50px; padding: 10px 20px; font-size: 13px; font-weight: 600; }
+.strip-badge .material-icons { font-size: 16px; color: #93c5fd; }
+
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.kpi-card { border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 14px; color: white; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+.kpi-1 { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+.kpi-2 { background: linear-gradient(135deg, #1e3a5f, #1d4ed8); }
+.kpi-3 { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+.kpi-4 { background: linear-gradient(135deg, #0c2461, #1a56db); }
+.kpi-icon .material-icons { font-size: 28px; opacity: 0.9; background: rgba(255,255,255,0.15); border-radius: 10px; padding: 8px; display: block; }
+.kpi-info { flex: 1; min-width: 0; }
+.kpi-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.kpi-sub { font-size: 12px; opacity: 0.72; }
+
+.admin-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.admin-panel { background: white; border-radius: 16px; padding: 24px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.panel-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.panel-icon { font-size: 18px; color: #1e40af; }
+.panel-title { font-size: 14px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.8px; }
+
+.action-list { display: flex; flex-direction: column; gap: 4px; }
+.action-item { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 10px; cursor: pointer; transition: background 0.15s; }
+.action-item:hover { background: #f1f5f9; }
+.action-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-blue { background: #2563eb; }
+.dot-green { background: #16a34a; }
+.dot-indigo { background: #4f46e5; }
+.dot-violet { background: #7c3aed; }
+.dot-sky { background: #0284c7; }
+.dot-slate { background: #475569; }
+.action-content { flex: 1; }
+.action-name { font-size: 14px; font-weight: 600; color: #0f172a; }
+.action-desc { font-size: 12px; color: #94a3b8; margin-top: 1px; }
+.action-go { font-size: 16px; color: #cbd5e1; }
+
+.overview-grid { display: flex; flex-direction: column; gap: 18px; }
+.ov-label { font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px; }
+.ov-bar-wrap { height: 7px; background: #f1f5f9; border-radius: 99px; overflow: hidden; margin-bottom: 5px; }
+.ov-bar { height: 100%; border-radius: 99px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); min-width: 0; }
+.ov-val { font-size: 12px; color: #94a3b8; }
+.panel-divider { height: 1px; background: #f1f5f9; margin: 20px 0; }
+
+.month-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+.month-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 50px; border: 0; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+.month-chip .material-icons { font-size: 15px; }
+.chip-blue { background: #dbeafe; color: #1d4ed8; }
+.chip-indigo { background: #e0e7ff; color: #4338ca; }
+.chip-sky { background: #e0f2fe; color: #0369a1; }
+.chip-slate { background: #f1f5f9; color: #475569; }
+
+@media (max-width: 1100px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .admin-two-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .dashboard-container { padding: 16px; }
+  .admin-top-strip { flex-direction: column; gap: 16px; padding: 24px; align-items: flex-start; }
+  .kpi-row { grid-template-columns: 1fr; }
+}

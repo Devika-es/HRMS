@@ -1,0 +1,137 @@
+<div class="dashboard-container">
+  <div class="admin-top-strip">
+    <div class="strip-left">
+      <div class="strip-greeting">{{ greeting }},</div>
+      <div class="strip-name">{{ userName }}</div>
+      <div class="strip-date">{{ today }}</div>
+    </div>
+    <div class="strip-right">
+      <div class="strip-badge">
+        <span class="material-icons">shield</span>
+        System Administrator
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card kpi-1">
+      <div class="kpi-icon"><span class="material-icons">groups</span></div>
+      <div class="kpi-info">
+        <div class="kpi-title">Workforce</div>
+        <div class="kpi-sub">{{ totalEmployees > 0 ? totalEmployees + ' employee profiles' : 'Employee profile summary' }}</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-2">
+      <div class="kpi-icon"><span class="material-icons">pending_actions</span></div>
+      <div class="kpi-info">
+        <div class="kpi-title">Leave Queue</div>
+        <div class="kpi-sub">{{ pendingLeaves > 0 ? pendingLeaves + ' pending approvals' : 'No pending approvals' }}</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-3">
+      <div class="kpi-icon"><span class="material-icons">radar</span></div>
+      <div class="kpi-info">
+        <div class="kpi-title">Hiring Watch</div>
+        <div class="kpi-sub">{{ openJobs > 0 ? openJobs + ' open positions' : 'Pipeline stable' }}</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-4">
+      <div class="kpi-icon"><span class="material-icons">payments</span></div>
+      <div class="kpi-info">
+        <div class="kpi-title">Payroll</div>
+        <div class="kpi-sub">{{ currentPeriod }} cycle</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-two-col">
+    <div class="admin-panel">
+      <div class="panel-header">
+        <span class="material-icons panel-icon">bolt</span>
+        <span class="panel-title">Quick Actions</span>
+      </div>
+      <div class="action-list">
+        <div class="action-item" routerLink="/employees/create">
+          <div class="action-dot dot-blue"></div>
+          <div class="action-content">
+            <div class="action-name">Add New Employee</div>
+            <div class="action-desc">Create a new employee profile</div>
+          </div>
+          <span class="material-icons action-go">chevron_right</span>
+        </div>
+        <div class="action-item" routerLink="/leave">
+          <div class="action-dot dot-green"></div>
+          <div class="action-content">
+            <div class="action-name">Review Leave Requests</div>
+            <div class="action-desc">Approve or reject pending leaves</div>
+          </div>
+          <span class="material-icons action-go">chevron_right</span>
+        </div>
+        <div class="action-item" routerLink="/recruitment/requisitions">
+          <div class="action-dot dot-indigo"></div>
+          <div class="action-content">
+            <div class="action-name">Create Job Requisition</div>
+            <div class="action-desc">Open a new position for hiring</div>
+          </div>
+          <span class="material-icons action-go">chevron_right</span>
+        </div>
+        <div class="action-item" routerLink="/payroll/run">
+          <div class="action-dot dot-violet"></div>
+          <div class="action-content">
+            <div class="action-name">Run Payroll</div>
+            <div class="action-desc">Process {{ currentPeriod }} salaries</div>
+          </div>
+          <span class="material-icons action-go">chevron_right</span>
+        </div>
+        <div class="action-item" routerLink="/attendance">
+          <div class="action-dot dot-sky"></div>
+          <div class="action-content">
+            <div class="action-name">Attendance Console</div>
+            <div class="action-desc">Review daily punch activity</div>
+          </div>
+          <span class="material-icons action-go">chevron_right</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <div class="panel-header">
+        <span class="material-icons panel-icon">insights</span>
+        <span class="panel-title">System Overview</span>
+      </div>
+
+      <div class="overview-grid">
+        <div class="ov-item" *ngFor="let item of overview">
+          <div class="ov-label">{{ item.label }}</div>
+          <div class="ov-bar-wrap">
+            <div class="ov-bar" [style.width.%]="item.percent" [style.background]="item.gradient"></div>
+          </div>
+          <div class="ov-val">{{ item.detail }}</div>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="panel-header" style="margin-top:0">
+        <span class="material-icons panel-icon">calendar_today</span>
+        <span class="panel-title">This Month</span>
+      </div>
+      <div class="month-chips">
+        <button type="button" class="month-chip chip-blue" routerLink="/employees">
+          <span class="material-icons">person_add</span>
+          New Joiners
+        </button>
+        <button type="button" class="month-chip chip-indigo" routerLink="/payroll/run">
+          <span class="material-icons">payments</span>
+          Payroll Due
+        </button>
+        <button type="button" class="month-chip chip-sky" routerLink="/attendance">
+          <span class="material-icons">punch_clock</span>
+          Attendance
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>

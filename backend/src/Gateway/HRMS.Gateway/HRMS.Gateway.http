@@ -1,0 +1,6 @@
+@HRMS.Gateway_HostAddress = http://localhost:5053
+
+GET {{HRMS.Gateway_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

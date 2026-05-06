@@ -1,0 +1,191 @@
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+/* ── Variables ────────────────────────────────────────────── */
+:root {
+  --font-primary: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --color-bg: #f0f2f5;
+  --color-surface: #ffffff;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+  --color-border: #e2e8f0;
+  --radius-card: 14px;
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+}
+
+/* ── Reset ────────────────────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Base ─────────────────────────────────────────────────── */
+body {
+  font-family: var(--font-primary);
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Typography ───────────────────────────────────────────── */
+h1 {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.4px;
+  line-height: 1.3;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.3px;
+}
+h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+p {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.2px;
+}
+
+/* ── Page layout ──────────────────────────────────────────── */
+.page-container { padding: 28px 32px; max-width: 1400px; }
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+/* ── Section title ────────────────────────────────────────── */
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color-text-muted);
+  margin-bottom: 16px;
+  font-family: var(--font-primary);
+}
+
+/* ── Cards ────────────────────────────────────────────────── */
+mat-card {
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+/* ── Material overrides ───────────────────────────────────── */
+.mat-mdc-table,
+.mat-mdc-cell,
+.mat-mdc-header-cell,
+.mat-mdc-form-field,
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-flat-button,
+.mat-mdc-outlined-button,
+.mat-mdc-menu-item,
+.mat-mdc-option,
+.mat-mdc-select,
+.mat-mdc-input-element,
+.mat-mdc-tab,
+.mat-mdc-chip,
+.mat-mdc-snack-bar-container,
+.mdc-list-item__primary-text {
+  font-family: var(--font-primary) !important;
+}
+
+/* Table */
+.mat-mdc-header-cell {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--color-text-muted) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.mat-mdc-cell {
+  font-size: 14px !important;
+  color: var(--color-text-primary) !important;
+  font-weight: 500;
+}
+.mat-mdc-row:hover { background: #f8fafc; cursor: pointer; }
+
+/* Form fields */
+.mat-mdc-form-field .mat-mdc-floating-label {
+  font-family: var(--font-primary) !important;
+  font-size: 14px !important;
+}
+.mat-mdc-input-element {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+}
+
+/* Buttons */
+.mat-mdc-raised-button,
+.mat-mdc-flat-button,
+.mat-mdc-outlined-button {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+  border-radius: 10px !important;
+}
+
+/* Snackbar */
+.mat-mdc-snack-bar-container .mdc-snackbar__label {
+  font-family: var(--font-primary) !important;
+  font-size: 14px !important;
+}
+
+/* Tabs */
+.mat-mdc-tab .mdc-tab__text-label {
+  font-family: var(--font-primary) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+/* Select / Options */
+.mat-mdc-option .mdc-list-item__primary-text {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+/* ── Forms ────────────────────────────────────────────────── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 16px; }
+.full-width { width: 100%; }
+.form-actions {
+  display: flex; justify-content: flex-end; gap: 12px;
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border);
+}
+
+/* ── Status badges ────────────────────────────────────────── */
+.status-active    { background: #dcfce7 !important; color: #166534 !important; }
+.status-probation { background: #ffedd5 !important; color: #9a3412 !important; }
+.status-notice, .status-noticeperiod { background: #fce7f3 !important; color: #9d174d !important; }
+.status-resigned, .status-terminated { background: #fee2e2 !important; color: #991b1b !important; }
+.status-pending   { background: #fef9c3 !important; color: #854d0e !important; }
+.status-approved  { background: #dcfce7 !important; color: #166534 !important; }
+.status-rejected  { background: #fee2e2 !important; color: #991b1b !important; }
+
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+  .page-container { padding: 16px; }
+  h1 { font-size: 20px; }
+}

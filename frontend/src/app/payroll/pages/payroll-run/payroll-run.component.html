@@ -1,0 +1,182 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Payroll Run</h1>
+    <span class="status-badge" *ngIf="runDetails" [style.background]="statusColor + '20'" [style.color]="statusColor">
+      {{ runDetails.status }}
+    </span>
+  </div>
+
+  <!-- ── Initiate Form ──────────────────────────────────────────────────── -->
+  <mat-card class="form-card">
+    <mat-card-header><mat-card-title>Initiate Payroll Run</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="initiateRun()">
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Period (MM-YYYY)</mat-label>
+            <input matInput formControlName="period" placeholder="05-2026" />
+            <mat-hint>Format: MM-YYYY</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Pay Group</mat-label>
+            <input matInput formControlName="payGroup" placeholder="All" />
+          </mat-form-field>
+        </div>
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit"
+            [disabled]="form.invalid || loading() || hasExistingRunForSelectedPeriod() || !canInitiate()">
+            <mat-spinner diameter="20" *ngIf="loading()"></mat-spinner>
+            <span *ngIf="!loading()">
+              <span class="material-icons btn-icon">play_arrow</span>
+              {{ hasExistingRunForSelectedPeriod() ? 'Run exists for this period' : 'Initiate Run' }}
+            </span>
+          </button>
+          <button mat-stroked-button type="button" (click)="loadDetails()" [disabled]="detailsLoading() || !correlationId">
+            <mat-spinner diameter="18" *ngIf="detailsLoading()"></mat-spinner>
+            <span *ngIf="!detailsLoading()">
+              <span class="material-icons btn-icon">refresh</span> Refresh
+            </span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ── Status Message ─────────────────────────────────────────────────── -->
+  <div class="status-message" *ngIf="runStatusMessage()">
+    <span class="material-icons">info</span>
+    {{ runStatusMessage() }}
+  </div>
+
+  <!-- ── Workflow Stepper ───────────────────────────────────────────────── -->
+  <div class="workflow-stepper" *ngIf="runDetails">
+    <div class="step" *ngFor="let step of workflowSteps; let i = index"
+      [class.done]="i < currentStepIndex"
+      [class.active]="i === currentStepIndex"
+      [class.pending]="i > currentStepIndex">
+      <div class="step-circle">
+        <span class="material-icons" *ngIf="i < currentStepIndex">check</span>
+        <span *ngIf="i >= currentStepIndex">{{ i + 1 }}</span>
+      </div>
+      <div class="step-label">{{ step.label }}</div>
+      <div class="step-connector" *ngIf="i < workflowSteps.length - 1"></div>
+    </div>
+  </div>
+
+  <!-- ── Approval Actions ───────────────────────────────────────────────── -->
+  <mat-card class="actions-card" *ngIf="runDetails">
+    <mat-card-header><mat-card-title>Actions</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <div class="approval-actions">
+
+        <!-- HR Approve/Reject — visible to Manager & SystemAdmin when UnderReview -->
+        <ng-container *ngIf="showHrApprove">
+          <button mat-flat-button color="primary" (click)="approveHR()">
+            <span class="material-icons btn-icon">thumb_up</span> HR Approve
+          </button>
+          <button mat-stroked-button color="warn" (click)="rejectHR()" *ngIf="showRejectHR">
+            <span class="material-icons btn-icon">thumb_down</span> HR Reject
+          </button>
+        </ng-container>
+
+        <!-- Finance Approve/Reject — visible to PayrollAdmin & SystemAdmin when ApprovedByHR -->
+        <ng-container *ngIf="showFinanceApprove">
+          <button mat-flat-button color="accent" (click)="approveFinance()">
+            <span class="material-icons btn-icon">verified</span> Finance Approve
+          </button>
+          <button mat-stroked-button color="warn" (click)="rejectFinance()" *ngIf="showRejectFinance">
+            <span class="material-icons btn-icon">cancel</span> Finance Reject
+          </button>
+        </ng-container>
+
+        <!-- Info when no actions available -->
+        <div class="no-action-hint"
+          *ngIf="!showHrApprove && !showFinanceApprove && runDetails">
+          <span class="material-icons">info</span>
+          <span *ngIf="runStatus === 'Computing'">Payroll is being computed…</span>
+          <span *ngIf="runStatus === 'UnderReview' && !isManager()">Awaiting HR approval (Manager role required)</span>
+          <span *ngIf="runStatus === 'ApprovedByHR' && !isPayrollAdmin()">Awaiting Finance approval (PayrollAdmin role required)</span>
+          <span *ngIf="runStatus === 'GeneratingPayslips'">Payslips are being generated automatically…</span>
+          <span *ngIf="runStatus === 'Disbursed'">Payroll has been disbursed. Workflow complete.</span>
+          <span *ngIf="runStatus === 'Cancelled'">This payroll run was cancelled.</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ── Run Summary & Details ──────────────────────────────────────────── -->
+  <mat-card *ngIf="runDetails" class="results-card">
+    <mat-card-header>
+      <mat-card-title>{{ runDetails.period }} — {{ runDetails.payGroup }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+
+      <!-- Summary row -->
+      <div class="summary-row">
+        <div class="summary-item">
+          <div class="label">Total Gross</div>
+          <div class="value">{{ runDetails.totalGross | currencyInr }}</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">Total Deductions</div>
+          <div class="value">{{ runDetails.totalDeductions | currencyInr }}</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">Total Net Pay</div>
+          <div class="value primary">{{ runDetails.totalNet | currencyInr }}</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">Employees</div>
+          <div class="value">{{ runDetails.employeeCount }}</div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-details" *ngIf="runDetails.details.length === 0">
+        <span class="material-icons">hourglass_empty</span>
+        <p>No employee details yet. Computation may still be in progress.</p>
+      </div>
+
+      <!-- Details table -->
+      <table mat-table [dataSource]="runDetails.details" class="details-table" *ngIf="runDetails.details.length > 0">
+        <ng-container matColumnDef="employee">
+          <th mat-header-cell *matHeaderCellDef>EMPLOYEE</th>
+          <td mat-cell *matCellDef="let d">
+            <div class="emp-name">{{ d.employeeName || d.employeeFullName || 'Unknown' }}</div>
+            <div class="emp-code">{{ d.employeeCode }}</div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="grossSalary">
+          <th mat-header-cell *matHeaderCellDef>GROSS</th>
+          <td mat-cell *matCellDef="let d">{{ d.grossSalary | currencyInr }}</td>
+        </ng-container>
+        <ng-container matColumnDef="lopDays">
+          <th mat-header-cell *matHeaderCellDef>LOP</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="lop-badge" *ngIf="d.lopDays > 0">{{ d.lopDays }}d</span>
+            <span *ngIf="d.lopDays === 0">—</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="totalDeductions">
+          <th mat-header-cell *matHeaderCellDef>DEDUCTIONS</th>
+          <td mat-cell *matCellDef="let d">{{ d.totalDeductions | currencyInr }}</td>
+        </ng-container>
+        <ng-container matColumnDef="netPay">
+          <th mat-header-cell *matHeaderCellDef>NET PAY</th>
+          <td mat-cell *matCellDef="let d"><strong class="net-pay">{{ d.netPay | currencyInr }}</strong></td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let d">
+            <button mat-icon-button color="primary" (click)="viewDetail(d)" title="View breakdown">
+              <span class="material-icons">open_in_new</span>
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+    </mat-card-content>
+  </mat-card>
+</div>

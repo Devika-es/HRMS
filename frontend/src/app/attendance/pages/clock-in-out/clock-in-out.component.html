@@ -1,0 +1,141 @@
+<div class="page-container">
+  <div class="attendance-header">
+    <div>
+      <div class="eyebrow">Workforce attendance</div>
+      <h1>Attendance Console</h1>
+      <p>{{ dateLabel() }}</p>
+    </div>
+    <div class="timezone-pill">
+      <span class="material-icons">schedule</span>
+      <div>
+        <strong>IST</strong>
+        <small>UTC +05:30</small>
+      </div>
+    </div>
+  </div>
+
+  <section class="attendance-grid">
+    <div class="clock-panel">
+      <div class="clock-top">
+        <div>
+          <div class="panel-label">Current time</div>
+          <div class="time-display">{{ clockLabel() }}</div>
+        </div>
+        <span class="status-badge" [ngClass]="'status-' + statusKey(todayStatus())">
+          {{ todayStatus() }}
+        </span>
+      </div>
+
+      <div class="today-meta">
+        <div>
+          <span>Punch in</span>
+          <strong>{{ formatTime(todayRecord()?.punchInTime) }}</strong>
+        </div>
+        <div>
+          <span>Punch out</span>
+          <strong>{{ formatTime(todayRecord()?.punchOutTime) }}</strong>
+        </div>
+        <div>
+          <span>Worked</span>
+          <strong>{{ elapsedToday() || '-' }}</strong>
+        </div>
+      </div>
+
+      <div class="punch-actions" *ngIf="isEmployee()">
+        <button class="btn-punch btn-in"
+                (click)="punchIn()"
+                [disabled]="hasPunchedIn() || loading()">
+          <span class="material-icons">login</span>
+          Clock In
+        </button>
+        <button class="btn-punch btn-out"
+                (click)="punchOut()"
+                [disabled]="!hasPunchedIn() || hasPunchedOut() || loading()">
+          <span class="material-icons">logout</span>
+          Clock Out
+        </button>
+      </div>
+      <div class="read-only-hint" *ngIf="!isEmployee()">
+        <span class="material-icons">visibility</span>
+        Viewing attendance in read-only mode
+      </div>
+    </div>
+
+    <div class="summary-panel">
+      <div class="summary-item">
+        <span class="summary-icon icon-green material-icons">task_alt</span>
+        <div>
+          <span>Completed days</span>
+          <strong>{{ completedDays() }}</strong>
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="summary-icon icon-amber material-icons">priority_high</span>
+        <div>
+          <span>Needs attention</span>
+          <strong>{{ attentionDays() }}</strong>
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="summary-icon icon-blue material-icons">timer</span>
+        <div>
+          <span>Month hours</span>
+          <strong>{{ formatHours(monthHours()) }}</strong>
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="summary-icon icon-slate material-icons">history</span>
+        <div>
+          <span>Last punch</span>
+          <strong>{{ formatDateTime(lastPunchIn()) }}</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="records-panel">
+    <div class="records-header">
+      <div>
+        <div class="panel-label">Monthly log</div>
+        <h2>This Month's Records</h2>
+      </div>
+      <button class="refresh-btn" type="button" (click)="loadAttendance()" [disabled]="loading()">
+        <span class="material-icons">refresh</span>
+      </button>
+    </div>
+
+    <div class="table-wrap" *ngIf="records().length; else emptyState">
+      <table class="records-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Punch In</th>
+            <th>Punch Out</th>
+            <th>Hours</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of records()">
+            <td>{{ formatDate(r.date) }}</td>
+            <td>{{ formatTime(r.punchInTime) }}</td>
+            <td>{{ formatTime(r.punchOutTime) }}</td>
+            <td>{{ formatHours(r.totalHoursWorked) }}</td>
+            <td>
+              <span class="status-chip" [ngClass]="'chip-' + statusKey(recordStatus(r))">
+                {{ recordStatus(r) }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <span class="material-icons">event_available</span>
+        <strong>No attendance punched this month</strong>
+      </div>
+    </ng-template>
+  </section>
+</div>

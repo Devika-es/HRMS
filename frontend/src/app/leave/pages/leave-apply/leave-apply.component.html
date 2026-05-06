@@ -1,0 +1,103 @@
+<div class="page-container">
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div>
+      <h1>Apply for Leave</h1>
+      <p class="page-sub">Submit a leave request for approval</p>
+    </div>
+  </div>
+
+  <!-- Balance cards -->
+  <div class="balance-row">
+    <div class="balance-card" *ngFor="let b of balances()" [ngClass]="getBalanceClass(b.leaveType)">
+      <div class="balance-icon-wrap">
+        <span class="material-icons balance-icon">{{ getLeaveIcon(b.leaveType) }}</span>
+      </div>
+      <div class="balance-info">
+        <div class="balance-type">{{ b.leaveType }}</div>
+        <div class="balance-days" *ngIf="b.leaveType !== 'Unpaid'">
+          <span class="days-remaining">{{ b.remainingDays }}</span>
+          <span class="days-total"> / {{ b.totalDays }}</span>
+        </div>
+        <div class="balance-days" *ngIf="b.leaveType === 'Unpaid'">
+          <span class="days-remaining">Unlimited</span>
+        </div>
+        <div class="balance-label">days remaining</div>
+        <!-- Progress bar -->
+        <div class="balance-bar" *ngIf="b.leaveType !== 'Unpaid'">
+          <div class="balance-bar-fill"
+               [style.width.%]="b.totalDays > 0 ? (b.remainingDays / b.totalDays * 100) : 0">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-card">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+
+      <div class="form-section-title">Leave Details</div>
+
+      <div class="field-group">
+        <label class="field-label">Leave Type</label>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-select formControlName="leaveType">
+            <mat-option *ngFor="let t of leaveTypes()" [value]="t">
+              {{ t }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="date-row">
+        <div class="field-group">
+          <label class="field-label">Start Date</label>
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate" placeholder="Select date" />
+            <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="field-group">
+          <label class="field-label">End Date</label>
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput [matDatepicker]="endPicker" formControlName="endDate" placeholder="Select date" />
+            <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="date-error" *ngIf="form.hasError('dateOrder')">To Date cannot be earlier than From Date.</div>
+      <div class="days-preview" *ngIf="calculatedDays() !== null">
+        {{ calculatedDays() }} working days
+      </div>
+      <div class="lop-warning" *ngIf="exceedsBalance()">
+        Insufficient balance. This will be applied as LOP (Loss of Pay).
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Reason</label>
+        <mat-form-field appearance="outline" class="full-width">
+          <textarea matInput formControlName="reason" rows="3" placeholder="Briefly describe the reason for your leave..."></textarea>
+          <mat-error>Reason must be at least 10 characters</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" routerLink="/leave">Cancel</button>
+        <button type="submit" class="btn-submit" [disabled]="!canSubmit()">
+          <span class="material-icons spin" *ngIf="loading()">refresh</span>
+          <span *ngIf="!loading()">
+            <span class="material-icons">send</span>
+            Submit Request
+          </span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>

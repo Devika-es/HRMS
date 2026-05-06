@@ -1,0 +1,46 @@
+<Solution>
+  <Folder Name="/backend/" />
+  <Folder Name="/backend/src/" />
+  <Folder Name="/backend/src/BuildingBlocks/">
+    <Project Path="backend/src/BuildingBlocks/HRMS.Caching/HRMS.Caching.csproj" />
+    <Project Path="backend/src/BuildingBlocks/HRMS.Messaging/HRMS.Messaging.csproj" />
+    <Project Path="backend/src/BuildingBlocks/HRMS.Shared/HRMS.Shared.csproj" />
+  </Folder>
+  <Folder Name="/backend/src/EmployeeService/">
+    <Project Path="backend/src/EmployeeService/Employee.API/Employee.API.csproj" />
+    <Project Path="backend/src/EmployeeService/Employee.Application/Employee.Application.csproj" />
+    <Project Path="backend/src/EmployeeService/Employee.Domain/Employee.Domain.csproj" />
+    <Project Path="backend/src/EmployeeService/Employee.Infrastructure/Employee.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/src/Gateway/">
+    <Project Path="backend/src/Gateway/HRMS.Gateway/HRMS.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/backend/src/IdentityService/">
+    <Project Path="backend/src/IdentityService/Identity.API/Identity.API.csproj" />
+    <Project Path="backend/src/IdentityService/Identity.Application/Identity.Application.csproj" />
+    <Project Path="backend/src/IdentityService/Identity.Domain/Identity.Domain.csproj" />
+    <Project Path="backend/src/IdentityService/Identity.Infrastructure/Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/src/PayrollService/">
+    <Project Path="backend/src/PayrollService/Payroll.API/Payroll.API.csproj" />
+    <Project Path="backend/src/PayrollService/Payroll.Application/Payroll.Application.csproj" />
+    <Project Path="backend/src/PayrollService/Payroll.Domain/Payroll.Domain.csproj" />
+    <Project Path="backend/src/PayrollService/Payroll.Infrastructure/Payroll.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/src/TalentService/">
+    <Project Path="backend/src/TalentService/Talent.API/Talent.API.csproj" />
+    <Project Path="backend/src/TalentService/Talent.Application/Talent.Application.csproj" />
+    <Project Path="backend/src/TalentService/Talent.Domain/Talent.Domain.csproj" />
+    <Project Path="backend/src/TalentService/Talent.Infrastructure/Talent.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/src/WorkforceService/">
+    <Project Path="backend/src/WorkforceService/Workforce.API/Workforce.API.csproj" />
+    <Project Path="backend/src/WorkforceService/Workforce.Application/Workforce.Application.csproj" />
+    <Project Path="backend/src/WorkforceService/Workforce.Domain/Workforce.Domain.csproj" />
+    <Project Path="backend/src/WorkforceService/Workforce.Infrastructure/Workforce.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/tests/" />
+  <Folder Name="/backend/tests/IdentityService/">
+    <Project Path="backend/tests/IdentityService/Identity.Application.Tests/Identity.Application.Tests.csproj" />
+  </Folder>
+</Solution>

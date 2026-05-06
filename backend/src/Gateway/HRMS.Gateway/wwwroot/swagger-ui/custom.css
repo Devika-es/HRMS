@@ -1,0 +1,52 @@
+/* HRMS Gateway — Swagger UI custom styles */
+
+/* Top bar */
+.swagger-ui .topbar {
+    background-color: #1a1a2e;
+}
+
+.swagger-ui .topbar .download-url-wrapper .select-label select {
+    border: 2px solid #e94560;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 6px 10px;
+    background-color: #16213e;
+    color: #eaeaea;
+    min-width: 220px;
+}
+
+/* Definition dropdown options — styled per service */
+.swagger-ui .topbar .download-url-wrapper .select-label select option {
+    background-color: #16213e;
+    color: #eaeaea;
+    font-weight: 600;
+    padding: 8px;
+}
+
+/* Title */
+.swagger-ui .info .title {
+    color: #1a1a2e;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* Operation blocks */
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+    background: #61affe;
+}
+.swagger-ui .opblock.opblock-post .opblock-summary-method {
+    background: #49cc90;
+}
+.swagger-ui .opblock.opblock-patch .opblock-summary-method {
+    background: #fca130;
+}
+.swagger-ui .opblock.opblock-delete .opblock-summary-method {
+    background: #f93e3e;
+}
+
+/* Filter input */
+.swagger-ui .filter .operation-filter-input {
+    border: 2px solid #e94560;
+    border-radius: 6px;
+}

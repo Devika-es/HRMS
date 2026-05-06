@@ -1,0 +1,144 @@
+<div class="auth-page">
+
+  <!-- ── Left branding panel ─────────────────────────────── -->
+  <div class="brand-panel">
+
+    <!-- Animated background orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="brand-content">
+
+      <!-- Logo -->
+      <div class="logo-wrap">
+        <div class="logo-icon-box">
+          <span class="material-icons logo-icon">hub</span>
+        </div>
+        <div class="logo-text-wrap">
+          <span class="logo-name">PeopleCore</span>
+          <span class="logo-tag">HRMS</span>
+        </div>
+      </div>
+
+      <!-- Tagline -->
+      <div class="brand-tagline">
+        Empowering People,<br>Powering Growth.
+      </div>
+      <p class="brand-desc">
+        The all-in-one HR platform that simplifies payroll, attendance, and recruitment — so you can focus on your people.
+      </p>
+
+      <!-- Feature pills -->
+      <div class="feature-list">
+        <div class="feature-pill">
+          <span class="material-icons">payments</span>
+          Automated Payroll
+        </div>
+        <div class="feature-pill">
+          <span class="material-icons">people</span>
+          Employee Management
+        </div>
+        <div class="feature-pill">
+          <span class="material-icons">event_busy</span>
+          Leave & Attendance
+        </div>
+        <div class="feature-pill">
+          <span class="material-icons">trending_up</span>
+          Training & Development
+        </div>
+        <div class="feature-pill">
+          <span class="material-icons">work_outline</span>
+          Recruitment Pipeline
+        </div>
+      </div>
+
+      <!-- Bottom trust line -->
+      <div class="trust-line">
+        <span class="material-icons trust-icon">verified_user</span>
+        Enterprise-grade security · RSA-256 encrypted
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Right form panel ────────────────────────────────── -->
+  <div class="form-panel">
+    <div class="form-card">
+
+      <!-- Form header -->
+      <div class="form-header">
+        <div class="form-logo-sm">
+          <span class="material-icons">hub</span>
+        </div>
+        <div>
+          <h2>Welcome back</h2>
+          <p>Sign in to your PeopleCore account</p>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-banner" *ngIf="error$ | async as err">
+        <span class="material-icons">error_outline</span>
+        <span>{{ err }}</span>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="field-label">Email address</div>
+        <div class="input-box" [class.focused]="emailFocused" [class.invalid]="form.get('email')?.invalid && form.get('email')?.touched">
+          <span class="material-icons input-icon">alternate_email</span>
+          <input
+            formControlName="email"
+            type="email"
+            placeholder="you@company.com"
+            autocomplete="email"
+            (focus)="emailFocused=true"
+            (blur)="emailFocused=false" />
+        </div>
+        <div class="field-err" *ngIf="form.get('email')?.hasError('email') && form.get('email')?.touched">
+          Please enter a valid email address
+        </div>
+
+        <div class="field-label" style="margin-top:16px">Password</div>
+        <div class="input-box" [class.focused]="passFocused" [class.invalid]="form.get('password')?.invalid && form.get('password')?.touched">
+          <span class="material-icons input-icon">lock_outline</span>
+          <input
+            formControlName="password"
+            [type]="hide ? 'password' : 'text'"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            (focus)="passFocused=true"
+            (blur)="passFocused=false" />
+          <button type="button" class="eye-btn" (click)="hide = !hide" tabindex="-1">
+            <span class="material-icons">{{ hide ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+
+        <div class="form-row-between">
+          <label class="remember-me">
+            <input type="checkbox" /> Remember me
+          </label>
+          <a routerLink="/auth/forgot-password" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button class="btn-primary" type="submit" [disabled]="form.invalid || (loading$ | async)">
+          <span class="material-icons btn-spin" *ngIf="loading$ | async">refresh</span>
+          <ng-container *ngIf="!(loading$ | async)">
+            Sign In <span class="material-icons btn-arrow">arrow_forward</span>
+          </ng-container>
+        </button>
+
+      </form>
+
+      <div class="divider"><span>or</span></div>
+
+      <div class="register-row">
+        Don't have an account?
+        <a routerLink="/auth/register">Create one free →</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>

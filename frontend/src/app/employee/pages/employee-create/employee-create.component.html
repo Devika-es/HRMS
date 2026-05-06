@@ -1,0 +1,268 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Add New Employee</h1>
+    <p class="page-sub">Complete all steps to create the employee profile</p>
+  </div>
+
+  <!-- Step indicator -->
+  <div class="stepper">
+    <div class="step" *ngFor="let s of steps; let i = index"
+         [class.active]="currentStep() === i"
+         [class.done]="currentStep() > i">
+      <div class="step-circle">
+        <span class="material-icons" *ngIf="currentStep() > i">check</span>
+        <span *ngIf="currentStep() <= i">{{ i + 1 }}</span>
+      </div>
+      <div class="step-label">{{ s }}</div>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <!-- ── Step 0: Personal Info ── -->
+    <ng-container *ngIf="currentStep() === 0">
+      <h2 class="step-title">Personal Information</h2>
+      <form [formGroup]="step1">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>First Name *</mat-label>
+            <input matInput formControlName="firstName" />
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Last Name *</mat-label>
+            <input matInput formControlName="lastName" />
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Date of Birth</mat-label>
+            <input matInput [matDatepicker]="dobPicker" formControlName="dateOfBirth" />
+            <mat-datepicker-toggle matSuffix [for]="dobPicker"></mat-datepicker-toggle>
+            <mat-datepicker #dobPicker></mat-datepicker>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Gender *</mat-label>
+            <mat-select formControlName="gender">
+              <mat-option *ngFor="let g of genders" [value]="g">{{ g }}</mat-option>
+            </mat-select>
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Nationality</mat-label>
+            <input matInput formControlName="nationality" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Personal Email</mat-label>
+            <input matInput formControlName="personalEmail" type="email" />
+            <mat-error>Valid email required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Phone Number *</mat-label>
+            <input matInput formControlName="phone" />
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="section-divider">Emergency Contact</div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Contact Name</mat-label>
+            <input matInput formControlName="ecName" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Relationship</mat-label>
+            <input matInput formControlName="ecRelationship" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Contact Phone</mat-label>
+            <input matInput formControlName="ecPhone" />
+          </mat-form-field>
+        </div>
+      </form>
+    </ng-container>
+
+    <!-- ── Step 1: Address ── -->
+    <ng-container *ngIf="currentStep() === 1">
+      <h2 class="step-title">Address</h2>
+      <form [formGroup]="step2">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-col">
+            <mat-label>Street Address</mat-label>
+            <input matInput formControlName="address" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>City</mat-label>
+            <input matInput formControlName="city" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>State / Province</mat-label>
+            <input matInput formControlName="state" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Postal Code</mat-label>
+            <input matInput formControlName="pinCode" />
+          </mat-form-field>
+        </div>
+      </form>
+    </ng-container>
+
+    <!-- ── Step 2: Government IDs ── -->
+    <ng-container *ngIf="currentStep() === 2">
+      <h2 class="step-title">Government Identification</h2>
+      <p class="step-note">This information is encrypted at rest and never logged.</p>
+      <form [formGroup]="step3">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>ID Type</mat-label>
+            <mat-select formControlName="governmentIdType">
+              <mat-option value="">None</mat-option>
+              <mat-option *ngFor="let t of govIdTypes" [value]="t">{{ t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>ID Number</mat-label>
+            <!-- type="password" prevents browser autofill and masks the value -->
+            <input matInput formControlName="governmentId" type="password" autocomplete="off" />
+          </mat-form-field>
+        </div>
+      </form>
+    </ng-container>
+
+    <!-- ── Step 3: Employment Details ── -->
+    <ng-container *ngIf="currentStep() === 3">
+      <h2 class="step-title">Employment Details</h2>
+      <form [formGroup]="step4">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Work Email *</mat-label>
+            <input matInput formControlName="email" type="email" />
+            <mat-error>Valid email required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Designation *</mat-label>
+            <input matInput formControlName="designation" />
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Department *</mat-label>
+            <mat-select formControlName="department">
+              <mat-option *ngFor="let d of departments" [value]="d">{{ d }}</mat-option>
+            </mat-select>
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Cost Center</mat-label>
+            <input matInput formControlName="costCenter" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Branch *</mat-label>
+            <input matInput formControlName="branch" />
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Employment Type *</mat-label>
+            <mat-select formControlName="employmentType">
+              <mat-option *ngFor="let t of employmentTypes" [value]="t">{{ t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Reporting Manager *</mat-label>
+            <mat-select formControlName="reportingManagerId">
+              <mat-option value="">— Select Manager —</mat-option>
+              <mat-option *ngFor="let m of managers()" [value]="m.id">
+                <span>{{ m.fullName ?? (m.firstName + ' ' + m.lastName) }}</span>
+                <span class="mgr-opt-code"> · {{ m.employeeCode }}</span>
+              </mat-option>
+            </mat-select>
+            <mat-error>Reporting Manager is required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Joining Date *</mat-label>
+            <input matInput [matDatepicker]="joinPicker" formControlName="joiningDate" />
+            <mat-datepicker-toggle matSuffix [for]="joinPicker"></mat-datepicker-toggle>
+            <mat-datepicker #joinPicker></mat-datepicker>
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Probation Period (months)</mat-label>
+            <input matInput formControlName="probationMonths" type="number" min="0" max="24" />
+          </mat-form-field>
+        </div>
+      </form>
+    </ng-container>
+
+    <!-- ── Step 4: Review & Submit ── -->
+    <ng-container *ngIf="currentStep() === 4">
+      <h2 class="step-title">Review & Submit</h2>
+      <p class="step-note">Please review all details before submitting.</p>
+
+      <div class="review-section">
+        <div class="review-title">Personal Information</div>
+        <div class="review-grid">
+          <div class="review-item"><span class="rl">Name</span><span class="rv">{{ step1.value.firstName }} {{ step1.value.lastName }}</span></div>
+          <div class="review-item"><span class="rl">Gender</span><span class="rv">{{ step1.value.gender }}</span></div>
+          <div class="review-item"><span class="rl">Phone</span><span class="rv">{{ step1.value.phone }}</span></div>
+          <div class="review-item"><span class="rl">Personal Email</span><span class="rv">{{ step1.value.personalEmail || '—' }}</span></div>
+          <div class="review-item"><span class="rl">Nationality</span><span class="rv">{{ step1.value.nationality || '—' }}</span></div>
+          <div class="review-item"><span class="rl">Emergency Contact</span><span class="rv">{{ step1.value.ecName || '—' }}</span></div>
+        </div>
+      </div>
+
+      <div class="review-section">
+        <div class="review-title">Address</div>
+        <div class="review-grid">
+          <div class="review-item"><span class="rl">Address</span><span class="rv">{{ step2.value.address || '—' }}</span></div>
+          <div class="review-item"><span class="rl">City</span><span class="rv">{{ step2.value.city || '—' }}</span></div>
+          <div class="review-item"><span class="rl">State</span><span class="rv">{{ step2.value.state || '—' }}</span></div>
+          <div class="review-item"><span class="rl">Postal Code</span><span class="rv">{{ step2.value.pinCode || '—' }}</span></div>
+        </div>
+      </div>
+
+      <div class="review-section">
+        <div class="review-title">Government ID</div>
+        <div class="review-grid">
+          <div class="review-item"><span class="rl">ID Type</span><span class="rv">{{ step3.value.governmentIdType || '—' }}</span></div>
+          <div class="review-item"><span class="rl">ID Number</span><span class="rv">{{ step3.value.governmentId ? '••••••••' : '—' }}</span></div>
+        </div>
+      </div>
+
+      <div class="review-section">
+        <div class="review-title">Employment Details</div>
+        <div class="review-grid">
+          <div class="review-item"><span class="rl">Work Email</span><span class="rv">{{ step4.value.email }}</span></div>
+          <div class="review-item"><span class="rl">Designation</span><span class="rv">{{ step4.value.designation }}</span></div>
+          <div class="review-item"><span class="rl">Department</span><span class="rv">{{ step4.value.department }}</span></div>
+          <div class="review-item"><span class="rl">Branch</span><span class="rv">{{ step4.value.branch }}</span></div>
+          <div class="review-item"><span class="rl">Employment Type</span><span class="rv">{{ step4.value.employmentType }}</span></div>
+          <div class="review-item"><span class="rl">Joining Date</span><span class="rv">{{ step4.value.joiningDate | date:'dd MMM yyyy' }}</span></div>
+          <div class="review-item"><span class="rl">Probation</span><span class="rv">{{ step4.value.probationMonths ? step4.value.probationMonths + ' months' : '—' }}</span></div>
+          <div class="review-item"><span class="rl">Reporting Manager</span><span class="rv">{{ step4.value.reportingManagerId ? getManagerName(step4.value.reportingManagerId) : '—' }}</span></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Navigation buttons -->
+    <div class="form-actions">
+      <button mat-button type="button" (click)="cancel()" *ngIf="currentStep() === 0">Cancel</button>
+      <button mat-stroked-button type="button" (click)="back()" *ngIf="currentStep() > 0">
+        <span class="material-icons">arrow_back</span> Back
+      </button>
+      <button mat-flat-button color="primary" type="button"
+              (click)="next()"
+              *ngIf="currentStep() < steps.length - 1"
+              [disabled]="!canProceed()">
+        Next <span class="material-icons">arrow_forward</span>
+      </button>
+      <button mat-flat-button color="primary" type="button"
+              (click)="submit()"
+              *ngIf="currentStep() === steps.length - 1"
+              [disabled]="loading()">
+        <span class="material-icons spin" *ngIf="loading()">refresh</span>
+        <span *ngIf="!loading()">
+          <span class="material-icons">check</span> Create Employee
+        </span>
+      </button>
+    </div>
+
+  </div>
+</div>

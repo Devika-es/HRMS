@@ -1,0 +1,141 @@
+<div class="page-container">
+  <div class="page-header"><h1>Salary Management</h1></div>
+
+  <!-- Access denied for non-PayrollAdmin/SystemAdmin -->
+  <div class="access-denied" *ngIf="!canManageSalary">
+    <span class="material-icons">lock</span>
+    <p>You don't have permission to manage salary structures. Contact your PayrollAdmin.</p>
+  </div>
+
+  <mat-tab-group [(selectedIndex)]="activeTab" *ngIf="canManageSalary">
+
+    <!-- ── Create Structure ─────────────────────────────────────────────── -->
+    <mat-tab label="Create Structure">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header><mat-card-title>New Salary Structure</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <form [formGroup]="structureForm" (ngSubmit)="createStructure()">
+              <div class="form-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Structure Name *</mat-label>
+                  <input matInput formControlName="name" placeholder="e.g. Standard Grade A" />
+                  <mat-error>Required</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Description</mat-label>
+                  <input matInput formControlName="description" placeholder="Optional description" />
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Effective From *</mat-label>
+                  <input matInput [matDatepicker]="sp" formControlName="effectiveFrom" />
+                  <mat-datepicker-toggle matSuffix [for]="sp"></mat-datepicker-toggle>
+                  <mat-datepicker #sp></mat-datepicker>
+                  <mat-error>Required</mat-error>
+                </mat-form-field>
+              </div>
+              <div class="form-actions">
+                <button mat-flat-button color="primary" type="submit"
+                  [disabled]="structureForm.invalid || isSubmittingStructure()">
+                  <mat-spinner diameter="18" *ngIf="isSubmittingStructure()"></mat-spinner>
+                  <span *ngIf="!isSubmittingStructure()">Create Structure</span>
+                </button>
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Existing structures list -->
+        <mat-card class="list-card" *ngIf="structures().length > 0">
+          <mat-card-header><mat-card-title>Existing Structures</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <div class="structure-list">
+              <div class="structure-item" *ngFor="let s of structures()">
+                <div class="structure-name">{{ s.name }}</div>
+                <div class="structure-meta">
+                  <span class="meta-chip">{{ s.description || 'No description' }}</span>
+                  <span class="meta-chip">Effective: {{ s.effectiveFrom | date:'dd MMM yyyy' }}</span>
+                  <span class="meta-id">ID: {{ s.id }}</span>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <div class="empty-hint" *ngIf="!loadingStructures() && structures().length === 0">
+          No salary structures yet. Create one above.
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ── Assign Salary ────────────────────────────────────────────────── -->
+    <mat-tab label="Assign Salary">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header><mat-card-title>Assign Salary to Employee</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <form [formGroup]="assignForm" (ngSubmit)="assignSalary()">
+              <div class="form-grid">
+
+                <!-- Employee dropdown -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Employee *</mat-label>
+                  <mat-select formControlName="employeeId">
+                    <mat-option *ngIf="loadingEmployees()">Loading employees…</mat-option>
+                    <mat-option *ngFor="let e of employees()" [value]="e.id">
+                      {{ e.label }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error>Required</mat-error>
+                </mat-form-field>
+
+                <!-- Structure dropdown -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Salary Structure *</mat-label>
+                  <mat-select formControlName="structureId">
+                    <mat-option *ngIf="loadingStructures()">Loading structures…</mat-option>
+                    <mat-option *ngIf="!loadingStructures() && structures().length === 0" disabled>
+                      No structures — create one first
+                    </mat-option>
+                    <mat-option *ngFor="let s of structures()" [value]="s.id">
+                      {{ s.name }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error>Required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Annual CTC (₹) *</mat-label>
+                  <input matInput formControlName="ctc" type="number" min="1" placeholder="e.g. 600000" />
+                  <mat-hint>Enter annual cost-to-company in rupees</mat-hint>
+                  <mat-error>Must be greater than 0</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Effective From *</mat-label>
+                  <input matInput [matDatepicker]="ap" formControlName="effectiveFrom" />
+                  <mat-datepicker-toggle matSuffix [for]="ap"></mat-datepicker-toggle>
+                  <mat-datepicker #ap></mat-datepicker>
+                  <mat-error>Required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Revision Reason</mat-label>
+                  <input matInput formControlName="revisionReason" placeholder="e.g. Annual increment, Promotion" />
+                </mat-form-field>
+              </div>
+
+              <div class="form-actions">
+                <button mat-flat-button color="primary" type="submit"
+                  [disabled]="assignForm.invalid || isSubmittingAssignment()">
+                  <mat-spinner diameter="18" *ngIf="isSubmittingAssignment()"></mat-spinner>
+                  <span *ngIf="!isSubmittingAssignment()">Assign Salary</span>
+                </button>
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

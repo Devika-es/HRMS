@@ -1,0 +1,161 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="back-row">
+      <button mat-icon-button (click)="back()"><span class="material-icons">arrow_back</span></button>
+      <h1>{{ isSelfProfile ? 'My Profile' : 'Employee Profile' }}</h1>
+    </div>
+    <mat-form-field appearance="outline" class="status-select" *ngIf="employee && !isSelfProfile && isAdmin">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="employee.status" (selectionChange)="updateStatus($event.value)">
+        <mat-option *ngFor="let s of statusOptions" [value]="s">{{ s }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="loading-wrap" *ngIf="loading"><mat-spinner diameter="40"></mat-spinner></div>
+
+  <form *ngIf="!loading && employee" [formGroup]="form">
+    <div class="profile-header">
+      <div class="avatar">{{ (employee.firstName || 'U')[0] }}{{ (employee.lastName || '')[0] }}</div>
+      <div class="profile-info">
+        <h2>{{ employee.fullName || (employee.firstName + ' ' + employee.lastName) }}</h2>
+        <p class="designation">{{ employee.designation }} &nbsp;-&nbsp; {{ employee.department }}</p>
+        <p class="code">{{ employee.employeeCode }}</p>
+        <span class="status-chip" [ngClass]="getStatusClass(employee.status)">{{ employee.status }}</span>
+      </div>
+    </div>
+
+    <mat-tab-group class="detail-tabs">
+      <mat-tab label="Personal Info">
+        <div class="tab-content">
+          <div class="section-head">
+            <h3>Personal Info</h3>
+            <button mat-stroked-button type="button" *ngIf="canEdit('personal') && editSection !== 'personal'" (click)="startEdit('personal')">Edit</button>
+          </div>
+          <div class="profile-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>First Name <span class="material-icons lock-icon" *ngIf="isLocked('firstName')">lock</span></mat-label>
+              <input matInput formControlName="firstName" [readonly]="editSection !== 'personal' || isLocked('firstName')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Last Name <span class="material-icons lock-icon" *ngIf="isLocked('lastName')">lock</span></mat-label>
+              <input matInput formControlName="lastName" [readonly]="editSection !== 'personal' || isLocked('lastName')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Email <span class="material-icons lock-icon" *ngIf="isLocked('email')">lock</span></mat-label>
+              <input matInput formControlName="email" [readonly]="editSection !== 'personal' || isLocked('email')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Phone</mat-label>
+              <input matInput formControlName="phone" [readonly]="editSection !== 'personal'" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Date of Birth <span class="material-icons lock-icon" *ngIf="isLocked('dateOfBirth')">lock</span></mat-label>
+              <input matInput type="date" formControlName="dateOfBirth" [readonly]="editSection !== 'personal' || isLocked('dateOfBirth')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Gender <span class="material-icons lock-icon" *ngIf="isLocked('gender')">lock</span></mat-label>
+              <input matInput formControlName="gender" [readonly]="editSection !== 'personal' || isLocked('gender')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="span-2">
+              <mat-label>Address</mat-label>
+              <input matInput formControlName="address" [readonly]="editSection !== 'personal'" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>City</mat-label>
+              <input matInput formControlName="city" [readonly]="editSection !== 'personal'" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>State</mat-label>
+              <input matInput formControlName="state" [readonly]="editSection !== 'personal'" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="span-2">
+              <mat-label>Profile Photo URL</mat-label>
+              <input matInput formControlName="profilePictureUrl" [readonly]="editSection !== 'personal'" />
+            </mat-form-field>
+          </div>
+          <div class="edit-actions" *ngIf="editSection === 'personal'">
+            <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="saving">Save</button>
+            <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Employment">
+        <div class="tab-content">
+          <div class="section-head">
+            <h3>Employment Info</h3>
+            <button mat-stroked-button type="button" *ngIf="canEdit('employment') && editSection !== 'employment'" (click)="startEdit('employment')">Edit</button>
+          </div>
+          <div class="profile-grid">
+            <mat-form-field appearance="outline"><mat-label>Employee Code</mat-label><input matInput formControlName="employeeCode" readonly /></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Department</mat-label><input matInput formControlName="department" [readonly]="editSection !== 'employment'" /></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Designation</mat-label><input matInput formControlName="designation" [readonly]="editSection !== 'employment'" /></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Employment Type</mat-label><input matInput formControlName="employmentType" [readonly]="editSection !== 'employment'" /></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Location</mat-label><input matInput formControlName="branch" [readonly]="editSection !== 'employment'" /></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Joining Date</mat-label><input matInput type="date" formControlName="joiningDate" [readonly]="editSection !== 'employment'" /></mat-form-field>
+          </div>
+          <div class="edit-actions" *ngIf="editSection === 'employment'">
+            <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="saving">Save</button>
+            <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Salary" *ngIf="canViewSalary">
+        <div class="tab-content">
+          <div class="info-grid">
+            <div class="info-item"><span class="info-label">Current CTC</span><span class="info-value">{{ employee.salary?.currentCtc ? (employee.salary?.currentCtc | currencyInr) : 'Not assigned' }}</span></div>
+            <div class="info-item"><span class="info-label">Salary Structure</span><span class="info-value">{{ employee.salary?.salaryStructureName || 'Not assigned' }}</span></div>
+            <div class="info-item"><span class="info-label">Effective Date</span><span class="info-value">{{ employee.salary?.effectiveFrom | dateFormat }}</span></div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Documents">
+        <div class="tab-content">
+          <div class="doc-row" *ngFor="let doc of employee.documents || []">
+            <span>{{ doc.documentType }}</span>
+            <a [href]="doc.blobUrl" target="_blank">{{ doc.fileName }}</a>
+            <span>v{{ doc.version }}</span>
+          </div>
+          <p class="empty" *ngIf="!(employee.documents || []).length">No documents uploaded.</p>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Emergency Contact">
+        <div class="tab-content">
+          <div class="section-head">
+            <h3>Emergency Contact</h3>
+            <button mat-stroked-button type="button" *ngIf="canEdit('emergency')" (click)="addEmergencyContact()">Add</button>
+          </div>
+          <div formArrayName="emergencyContacts">
+            <div class="contact-row" *ngFor="let group of emergencyContacts.controls; let i = index" [formGroupName]="i">
+              <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput formControlName="fullName" [readonly]="editSection !== 'emergency'" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Relationship</mat-label><input matInput formControlName="relationship" [readonly]="editSection !== 'emergency'" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Phone</mat-label><input matInput formControlName="phone" [readonly]="editSection !== 'emergency'" /></mat-form-field>
+              <button mat-icon-button color="warn" type="button" *ngIf="editSection === 'emergency'" (click)="removeEmergencyContact(i)"><span class="material-icons">delete</span></button>
+            </div>
+          </div>
+          <p class="empty" *ngIf="!emergencyContacts.length">No emergency contacts.</p>
+          <div class="edit-actions" *ngIf="editSection === 'emergency'">
+            <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="saving">Save</button>
+            <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </form>
+
+  <div class="not-found" *ngIf="!loading && serverError">
+    <span class="material-icons">error_outline</span>
+    <p>Unable to load employee profile. Please try again.</p>
+    <button mat-flat-button color="primary" (click)="loadEmployee()">Retry</button>
+  </div>
+
+  <div class="not-found" *ngIf="!loading && notFound">
+    <span class="material-icons">person_off</span>
+    <p>Employee not found.</p>
+    <button mat-flat-button color="primary" (click)="back()">Back</button>
+  </div>
+</div>

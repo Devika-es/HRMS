@@ -1,0 +1,234 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# HRMS — Docker Compose (Linux containers via Docker Desktop)
+# Requires: Docker Desktop running with Linux engine (WSL2)
+#   Docker tray icon → "Switch to Linux containers" if currently on Windows
+#
+# Run:  docker-compose up --build
+# Gateway Swagger UI → http://localhost:5053/swagger
+# RabbitMQ UI        → http://localhost:15672  (guest / guest)
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── SQL Server (Windows) ────────────────────────────────────────────────────
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: hrms-sqlserver
+    environment:
+      SA_PASSWORD: "Hrms@Str0ng!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - hrms-network
+    healthcheck:
+      test: ["CMD", "sqlcmd", "-S", "localhost", "-U", "sa", "-P", "Hrms@Str0ng!", "-Q", "SELECT 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  # ── RabbitMQ ────────────────────────────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: hrms-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - hrms-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # ── Microservices ────────────────────────────────────────────────────────────
+
+  identity-service:
+    build:
+      context: ./src
+      dockerfile: IdentityService/Identity.API/Dockerfile
+    container_name: hrms-identity
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=HRMS_IdentityDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      Jwt__ExpiryMinutes: ${JWT_EXPIRY_MINUTES}
+      Jwt__RSAPublicKeyXml: ${JWT_RSA_PUBLIC_KEY}
+      Jwt__RSAPrivateKeyXml: ${JWT_RSA_PRIVATE_KEY}
+    ports:
+      - "5001:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - hrms-network
+    restart: on-failure
+
+  employee-service:
+    build:
+      context: ./src
+      dockerfile: EmployeeService/Employee.API/Dockerfile
+    container_name: hrms-employee
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=HRMS_EmployeeDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      Jwt__RSAPublicKeyXml: ${JWT_RSA_PUBLIC_KEY}
+    ports:
+      - "5100:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - hrms-network
+    restart: on-failure
+
+  workforce-service:
+    build:
+      context: ./src
+      dockerfile: WorkforceService/Workforce.API/Dockerfile
+    container_name: hrms-workforce
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+      ConnectionStrings__WorkforceDbConnection: "Server=sqlserver;Database=HRMS_WorkforceDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      Jwt__RSAPublicKeyXml: ${JWT_RSA_PUBLIC_KEY}
+    ports:
+      - "5003:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - hrms-network
+    restart: on-failure
+
+  payroll-service:
+    build:
+      context: ./src
+      dockerfile: PayrollService/Payroll.API/Dockerfile
+    container_name: hrms-payroll
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=HRMS_PayrollDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      Jwt__RSAPublicKeyXml: ${JWT_RSA_PUBLIC_KEY}
+    ports:
+      - "5088:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - hrms-network
+    restart: on-failure
+
+  talent-service:
+    build:
+      context: ./src
+      dockerfile: TalentService/Talent.API/Dockerfile
+    container_name: hrms-talent
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=HRMS_TalentDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      Jwt__RSAPublicKeyXml: ${JWT_RSA_PUBLIC_KEY}
+    ports:
+      - "5112:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - hrms-network
+    restart: on-failure
+
+  gateway:
+    build:
+      context: ./src
+      dockerfile: Gateway/HRMS.Gateway/Dockerfile
+    container_name: hrms-gateway
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      Jwt__RSAPublicKeyXml: ${JWT_RSA_PUBLIC_KEY}
+    ports:
+      - "5053:8080"
+    depends_on:
+      - identity-service
+      - employee-service
+      - workforce-service
+      - payroll-service
+      - talent-service
+    networks:
+      - hrms-network
+    restart: on-failure
+
+# ── Volumes & Networks ────────────────────────────────────────────────────────
+
+volumes:
+  sqlserver_data:
+  rabbitmq_data:
+
+networks:
+  hrms-network:
+    driver: bridge

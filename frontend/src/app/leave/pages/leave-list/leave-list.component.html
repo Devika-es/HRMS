@@ -1,0 +1,148 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Leave Management</h1>
+    <button mat-flat-button color="primary" routerLink="/leave/apply" *ngIf="!canApproveLeaves">
+      <mat-icon>add</mat-icon> Apply Leave
+    </button>
+  </div>
+
+  <mat-tab-group [(selectedIndex)]="activeTab">
+    <mat-tab label="My Requests">
+      <div class="tab-content">
+        <app-loading-spinner [loading]="loading()"></app-loading-spinner>
+        <div class="leave-cards" *ngIf="!loading()">
+          <mat-card *ngFor="let r of myRequests()" class="leave-card">
+            <mat-card-content>
+              <div class="leave-row">
+                <div class="leave-main">
+                  <ng-container *ngIf="getEmployeeInfo(r) as emp">
+                    <div class="emp-row compact-emp-row">
+                      <div class="emp-avatar">{{ getInitials(emp.fullName) }}</div>
+                      <div>
+                        <div class="emp-name">{{ emp.fullName }}</div>
+                        <div class="emp-meta">
+                          <span class="emp-code" *ngIf="displayEmployeeCode(emp)">{{ displayEmployeeCode(emp) }}</span>
+                          <span class="emp-dot" *ngIf="displayEmployeeCode(emp) && emp.department">.</span>
+                          <span class="emp-dept" *ngIf="emp.department">{{ emp.department }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <div class="leave-details-row">
+                    <span class="leave-type-badge">{{ r.leaveType }}</span>
+                    <span class="status-chip" [ngClass]="getStatusClass(r.status)">{{ getStatusLabel(r.status) }}</span>
+                  </div>
+                  <div class="detail-grid">
+                    <div><span>From</span>{{ r.startDate | dateFormat }}</div>
+                    <div><span>To</span>{{ r.endDate | dateFormat }}</div>
+                    <div><span>Days</span>{{ getWorkingDays(r) }} working days</div>
+                    <div><span>Applied on</span>{{ r.createdAt | dateFormat }}</div>
+                  </div>
+                  <div class="leave-reason">{{ r.reason }}</div>
+                  <div class="actioned" *ngIf="r.approvedByName && !canCancel(r)">
+                    {{ r.status === 'Rejected' ? 'Rejected' : 'Approved' }} by {{ r.approvedByName }}
+                  </div>
+                  <div class="rejection-note" *ngIf="r.status === 'Rejected' && r.rejectionReason">
+                    {{ r.rejectionReason }}
+                  </div>
+                </div>
+                <div class="action-btns" *ngIf="canCancel(r)">
+                  <button mat-stroked-button color="warn" (click)="cancel(r.id)">Cancel</button>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+          <p *ngIf="myRequests().length === 0" class="empty">No leave requests found.</p>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Pending Approvals" *ngIf="canApproveLeaves">
+      <div class="tab-content">
+        <app-loading-spinner [loading]="loading()"></app-loading-spinner>
+        <ng-container *ngIf="!loading()">
+          <mat-card
+            *ngFor="let r of pendingRequests()"
+            class="leave-card pending-card"
+            [class.removing]="removing()[r.id]">
+            <mat-card-content>
+              <div class="leave-row">
+                <div class="leave-main">
+                  <ng-container *ngIf="getEmployeeInfo(r) as emp">
+                    <div class="emp-row">
+                      <div class="emp-avatar">{{ getInitials(emp.fullName) }}</div>
+                      <div>
+                        <div class="emp-name">{{ emp.fullName }}</div>
+                        <div class="emp-meta">
+                          <span class="emp-code" *ngIf="displayEmployeeCode(emp)">{{ displayEmployeeCode(emp) }}</span>
+                          <span class="emp-dot" *ngIf="displayEmployeeCode(emp) && emp.department">.</span>
+                          <span class="emp-dept" *ngIf="emp.department">{{ emp.department }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <div class="leave-details-row">
+                    <span class="leave-type-badge">{{ r.leaveType }}</span>
+                    <span class="status-chip status-pending">Pending Approval</span>
+                    <!-- Show role badge for non-Employee applicants (SystemAdmin only can approve) -->
+                    <span class="role-badge" *ngIf="r.applicantRole && r.applicantRole !== 'Employee'">
+                      {{ r.applicantRole }} — SystemAdmin only
+                    </span>
+                  </div>
+
+                  <div class="detail-grid">
+                    <div><span>From</span>{{ r.startDate | dateFormat }}</div>
+                    <div><span>To</span>{{ r.endDate | dateFormat }}</div>
+                    <div><span>Days</span>{{ getWorkingDays(r) }} working days</div>
+                    <div><span>Applied on</span>{{ r.createdAt | dateFormat }}</div>
+                    <div><span>Balance</span>{{ getRemainingBalance(r) }}</div>
+                    <div *ngIf="r.attachmentUrl || r.attachmentFileName">
+                      <span>Attachment</span>
+                      <a *ngIf="r.attachmentUrl; else fileNameOnly" [href]="r.attachmentUrl" target="_blank" rel="noopener">View document</a>
+                      <ng-template #fileNameOnly>{{ r.attachmentFileName }}</ng-template>
+                    </div>
+                  </div>
+
+                  <div class="reason-label">Reason</div>
+                  <div class="leave-reason full-reason">{{ r.reason }}</div>
+
+                  <div class="reject-inline" *ngIf="rejecting()[r.id]">
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>Rejection reason</mat-label>
+                      <textarea
+                        matInput
+                        rows="2"
+                        [value]="rejectionReasons()[r.id] || ''"
+                        (input)="updateRejectReason(r.id, $any($event.target).value)"
+                        placeholder="Enter a reason for rejection"></textarea>
+                    </mat-form-field>
+                    <button mat-flat-button color="warn" (click)="reject(r.id)">Confirm Reject</button>
+                  </div>
+                </div>
+
+                <div class="action-btns">
+                  <ng-container *ngIf="canApproveRequest(r); else noPermission">
+                    <button mat-flat-button class="approve-btn" (click)="approve(r.id)">
+                      <span class="material-icons btn-icon">check</span> Approve
+                    </button>
+                    <button mat-stroked-button color="warn" (click)="showReject(r.id)">
+                      <span class="material-icons btn-icon">close</span> Reject
+                    </button>
+                  </ng-container>
+                  <ng-template #noPermission>
+                    <span class="no-permission-hint">
+                      <span class="material-icons">lock</span>
+                      SystemAdmin approval required
+                    </span>
+                  </ng-template>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+          <p *ngIf="pendingRequests().length === 0" class="empty">No pending approvals.</p>
+        </ng-container>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

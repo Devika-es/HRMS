@@ -1,0 +1,37 @@
+.page-container { padding: 24px; max-width: 860px; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.page-header h1 { margin: 0 0 4px; font-size: 24px; font-weight: 700; color: #1e293b; }
+.page-sub { margin: 0; color: #64748b; font-size: 14px; }
+
+.section-card { background: #fff; border-radius: 14px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
+.section-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #1e293b; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 18px; }
+.section-icon { font-size: 18px; color: #2e7d32; }
+.section-note { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: none; letter-spacing: 0; margin-left: 4px; }
+
+.readonly-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.ro-item { display: flex; flex-direction: column; gap: 3px; }
+.ro-label { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; }
+.ro-value { font-size: 14px; font-weight: 600; color: #475569; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.full-col { grid-column: 1 / -1; }
+
+.completion-banner { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.completion-bar-track { flex: 1; height: 6px; background: #f1f5f9; border-radius: 3px; overflow: hidden; }
+.completion-bar-fill  { height: 100%; background: linear-gradient(90deg, #2e7d32, #84cc16); border-radius: 3px; transition: width 0.4s ease; }
+.completion-text { font-size: 12px; font-weight: 600; color: #64748b; white-space: nowrap; }
+
+.form-actions { display: flex; justify-content: flex-end; gap: 12px; }
+.spin { animation: spin 1s linear infinite; font-size: 18px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.skeleton-wrap { display: flex; flex-direction: column; gap: 16px; }
+.skel { background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 14px; }
+.skel-block { height: 120px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+@media (max-width: 768px) {
+  .readonly-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .full-col { grid-column: 1; }
+}

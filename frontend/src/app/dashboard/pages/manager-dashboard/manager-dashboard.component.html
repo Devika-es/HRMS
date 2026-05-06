@@ -1,0 +1,344 @@
+<div class="dashboard-container">
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- ADMIN DASHBOARD                                         -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="dashboardType === 'admin'">
+
+    <!-- Top welcome strip -->
+    <div class="admin-top-strip">
+      <div class="strip-left">
+        <div class="strip-greeting">{{ greeting }},</div>
+        <div class="strip-name">{{ userName }}</div>
+        <div class="strip-date">{{ today }}</div>
+      </div>
+      <div class="strip-right">
+        <div class="strip-badge">
+          <span class="material-icons">shield</span>
+          System Administrator
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <div class="kpi-row">
+      <div class="kpi-card kpi-1" routerLink="/employees">
+        <div class="kpi-icon"><span class="material-icons">people</span></div>
+        <div class="kpi-info">
+          <div class="kpi-title">Workforce</div>
+          <div class="kpi-sub">Manage all employees</div>
+        </div>
+        <span class="material-icons kpi-arrow">north_east</span>
+      </div>
+      <div class="kpi-card kpi-2" routerLink="/leave">
+        <div class="kpi-icon"><span class="material-icons">event_busy</span></div>
+        <div class="kpi-info">
+          <div class="kpi-title">Leave Queue</div>
+          <div class="kpi-sub">Pending approvals</div>
+        </div>
+        <span class="material-icons kpi-arrow">north_east</span>
+      </div>
+      <div class="kpi-card kpi-3" routerLink="/recruitment/pipeline">
+        <div class="kpi-icon"><span class="material-icons">view_kanban</span></div>
+        <div class="kpi-info">
+          <div class="kpi-title">Hiring Pipeline</div>
+          <div class="kpi-sub">Active candidates</div>
+        </div>
+        <span class="material-icons kpi-arrow">north_east</span>
+      </div>
+      <div class="kpi-card kpi-4" routerLink="/payroll/run">
+        <div class="kpi-icon"><span class="material-icons">payments</span></div>
+        <div class="kpi-info">
+          <div class="kpi-title">Payroll</div>
+          <div class="kpi-sub">{{ currentPeriod }} cycle</div>
+        </div>
+        <span class="material-icons kpi-arrow">north_east</span>
+      </div>
+    </div>
+
+    <!-- Two-column layout -->
+    <div class="admin-two-col">
+
+      <!-- Left: Activity feed -->
+      <div class="admin-panel">
+        <div class="panel-header">
+          <span class="material-icons panel-icon">bolt</span>
+          <span class="panel-title">Quick Actions</span>
+        </div>
+        <div class="action-list">
+          <div class="action-item" routerLink="/employees/create">
+            <div class="action-dot dot-blue"></div>
+            <div class="action-content">
+              <div class="action-name">Add New Employee</div>
+              <div class="action-desc">Create a new employee profile</div>
+            </div>
+            <span class="material-icons action-go">chevron_right</span>
+          </div>
+          <div class="action-item" routerLink="/leave">
+            <div class="action-dot dot-green"></div>
+            <div class="action-content">
+              <div class="action-name">Review Leave Requests</div>
+              <div class="action-desc">Approve or reject pending leaves</div>
+            </div>
+            <span class="material-icons action-go">chevron_right</span>
+          </div>
+          <div class="action-item" routerLink="/recruitment/requisitions">
+            <div class="action-dot dot-indigo"></div>
+            <div class="action-content">
+              <div class="action-name">Create Job Requisition</div>
+              <div class="action-desc">Open a new position for hiring</div>
+            </div>
+            <span class="material-icons action-go">chevron_right</span>
+          </div>
+          <div class="action-item" routerLink="/payroll/run">
+            <div class="action-dot dot-violet"></div>
+            <div class="action-content">
+              <div class="action-name">Run Payroll</div>
+              <div class="action-desc">Process {{ currentPeriod }} salaries</div>
+            </div>
+            <span class="material-icons action-go">chevron_right</span>
+          </div>
+          <div class="action-item" routerLink="/attendance">
+            <div class="action-dot dot-sky"></div>
+            <div class="action-content">
+              <div class="action-name">Attendance Console</div>
+              <div class="action-desc">Review daily punch activity</div>
+            </div>
+            <span class="material-icons action-go">chevron_right</span>
+          </div>
+          <div class="action-item" style="display:none;" routerLink="/offboarding">
+            <div class="action-dot dot-slate"></div>
+            <div class="action-content">
+              <div class="action-name">Offboarding</div>
+              <div class="action-desc">Manage exits and FnF settlements</div>
+            </div>
+            <span class="material-icons action-go">chevron_right</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: System overview -->
+      <div class="admin-panel">
+        <div class="panel-header">
+          <span class="material-icons panel-icon">insights</span>
+          <span class="panel-title">System Overview</span>
+        </div>
+        <div class="overview-grid" *ngIf="!loadingOverview">
+          <div class="ov-item" *ngFor="let item of overview">
+            <div class="ov-label">{{ item.label }}</div>
+            <div class="ov-bar-wrap">
+              <div class="ov-bar" [style.width.%]="item.percent" [style.background]="item.gradient"></div>
+            </div>
+            <div class="ov-val">{{ item.detail }}</div>
+          </div>
+        </div>
+        <div class="ov-loading" *ngIf="loadingOverview">
+          <div class="ov-skeleton" *ngFor="let i of [1,2,3,4]"></div>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="panel-header" style="margin-top:0">
+          <span class="material-icons panel-icon">calendar_today</span>
+          <span class="panel-title">This Month</span>
+        </div>
+        <div class="month-chips">
+          <div class="month-chip chip-blue">
+            <span class="material-icons">person_add</span>
+            New Joiners
+          </div>
+          <div class="month-chip chip-indigo">
+            <span class="material-icons">payments</span>
+            Payroll Due
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </ng-container>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- PAYROLL DASHBOARD                                       -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="dashboardType === 'payroll'">
+    <div class="hero-banner" [style.background]="bannerGradient">
+      <div class="hero-left">
+        <div class="hero-greeting">{{ greeting }}</div>
+        <div class="hero-name">{{ userName }}</div>
+        <div class="hero-role-badge">
+          <span class="material-icons badge-icon">verified</span>
+          Payroll Dashboard
+        </div>
+      </div>
+      <span class="material-icons hero-bg-icon">corporate_fare</span>
+    </div>
+    <div class="stats-row" *ngIf="stats.length > 0">
+      <div class="stat-card" *ngFor="let s of stats" [routerLink]="s.route" [class.clickable]="!!s.route">
+        <div class="stat-icon-wrap" [style.background]="s.bg">
+          <span class="material-icons" [style.color]="s.color">{{ s.icon }}</span>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ s.value }}</div>
+          <div class="stat-label">{{ s.label }}</div>
+        </div>
+        <span class="material-icons stat-arrow" *ngIf="s.route">chevron_right</span>
+      </div>
+    </div>
+    <div class="section-title">Payroll Operations</div>
+    <div class="cards-grid">
+      <div class="module-card purple" routerLink="/payroll/run">
+        <div class="card-icon-wrap"><span class="material-icons">payments</span></div>
+        <div class="card-body"><div class="card-label">Payroll Run</div><div class="card-sub">Process monthly payroll</div></div>
+        <span class="material-icons arrow">chevron_right</span>
+      </div>
+      <div class="module-card blue" routerLink="/payroll/salary">
+        <div class="card-icon-wrap"><span class="material-icons">account_balance</span></div>
+        <div class="card-body"><div class="card-label">Salary Setup</div><div class="card-sub">Structures & assignments</div></div>
+        <span class="material-icons arrow">chevron_right</span>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- RECRUITER DASHBOARD                                     -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="dashboardType === 'recruiter'">
+    <div class="hero-banner" [style.background]="bannerGradient">
+      <div class="hero-left">
+        <div class="hero-greeting">{{ greeting }}</div>
+        <div class="hero-name">{{ userName }}</div>
+        <div class="hero-role-badge">
+          <span class="material-icons badge-icon">verified</span>
+          Recruiter Dashboard
+        </div>
+      </div>
+      <span class="material-icons hero-bg-icon">corporate_fare</span>
+    </div>
+    <div class="stats-row" *ngIf="stats.length > 0">
+      <div class="stat-card" *ngFor="let s of stats" [routerLink]="s.route" [class.clickable]="!!s.route">
+        <div class="stat-icon-wrap" [style.background]="s.bg">
+          <span class="material-icons" [style.color]="s.color">{{ s.icon }}</span>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ s.value }}</div>
+          <div class="stat-label">{{ s.label }}</div>
+        </div>
+        <span class="material-icons stat-arrow" *ngIf="s.route">chevron_right</span>
+      </div>
+    </div>
+    <div class="section-title">Recruitment Operations</div>
+    <div class="cards-grid">
+      <div class="module-card red" routerLink="/recruitment/requisitions">
+        <div class="card-icon-wrap"><span class="material-icons">assignment</span></div>
+        <div class="card-body"><div class="card-label">Requisitions</div><div class="card-sub">Open positions</div></div>
+        <span class="material-icons arrow">chevron_right</span>
+      </div>
+      <div class="module-card teal" routerLink="/recruitment/pipeline">
+        <div class="card-icon-wrap"><span class="material-icons">view_kanban</span></div>
+        <div class="card-body"><div class="card-label">Candidate Pipeline</div><div class="card-sub">Track applicants</div></div>
+        <span class="material-icons arrow">chevron_right</span>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- EMPLOYEE DASHBOARD                                      -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="dashboardType === 'employee'">
+    <div class="hero-banner" [style.background]="bannerGradient">
+      <div class="hero-left">
+        <div class="hero-greeting">{{ greeting }}</div>
+        <div class="hero-name">{{ userName }}</div>
+        <div class="hero-role-badge">
+          <span class="material-icons badge-icon">verified</span>
+          Employee Portal
+        </div>
+      </div>
+      <span class="material-icons hero-bg-icon">corporate_fare</span>
+    </div>
+    <div class="section-title">My Workspace</div>
+    <div class="cards-grid">
+      <div class="module-card green" routerLink="/leave/apply">
+        <div class="card-icon-wrap"><span class="material-icons">event_busy</span></div>
+        <div class="card-body"><div class="card-label">Apply Leave</div><div class="card-sub">Request time off</div></div>
+        <span class="material-icons arrow">chevron_right</span>
+      </div>
+      <div class="module-card orange" routerLink="/attendance">
+        <div class="card-icon-wrap"><span class="material-icons">access_time</span></div>
+        <div class="card-body"><div class="card-label">Attendance</div><div class="card-sub">Punch in / out</div></div>
+        <span class="material-icons arrow">chevron_right</span>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- CANDIDATE DASHBOARD                                     -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="dashboardType === 'candidate'">
+    <div class="candidate-hero-banner">
+      <div class="hero-left">
+        <div class="company-logo">
+          <span class="material-icons logo-icon">hub</span>
+          <span class="logo-text">PeopleCore</span>
+        </div>
+        <div class="tagline">Empowering People, Powering Growth</div>
+        <h1 class="hero-heading">{{ greeting }}, <span class="hero-name-accent">{{ userName }}</span></h1>
+        <p class="hero-sub">Your career journey starts here. Explore opportunities, showcase your skills, and join a team that values you.</p>
+        <div class="hero-actions">
+          <button class="hero-cta primary-cta" routerLink="/recruitment/jobs">
+            <span class="material-icons">search</span> Explore Open Positions
+          </button>
+          <button class="hero-cta secondary-cta" routerLink="/recruitment/pipeline">
+            <span class="material-icons">track_changes</span> My Applications
+          </button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-stat-card" routerLink="/recruitment/jobs">
+          <span class="material-icons stat-icon blue-icon">work_outline</span>
+          <div class="stat-val">Active Jobs</div>
+          <div class="stat-hint">Browse &amp; apply now →</div>
+        </div>
+        <div class="hero-stat-card" routerLink="/recruitment/pipeline">
+          <span class="material-icons stat-icon green-icon">track_changes</span>
+          <div class="stat-val">My Applications</div>
+          <div class="stat-hint">Track your progress →</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">Your Selection Journey</div>
+    <div class="pipeline-stages">
+      <div class="stage stage-applied">
+        <span class="material-icons stage-icon">send</span>
+        <div class="stage-name">Applied</div>
+        <div class="stage-desc">Application submitted and under review</div>
+      </div>
+      <div class="stage-connector">→</div>
+      <div class="stage stage-screened">
+        <span class="material-icons stage-icon">manage_search</span>
+        <div class="stage-name">Screened</div>
+        <div class="stage-desc">HR reviews your profile and resume</div>
+      </div>
+      <div class="stage-connector">→</div>
+      <div class="stage stage-interview">
+        <span class="material-icons stage-icon">groups</span>
+        <div class="stage-name">Interview</div>
+        <div class="stage-desc">Technical and HR interview rounds</div>
+      </div>
+      <div class="stage-connector">→</div>
+      <div class="stage stage-offer">
+        <span class="material-icons stage-icon">description</span>
+        <div class="stage-name">Offer</div>
+        <div class="stage-desc">Offer letter extended to you</div>
+      </div>
+      <div class="stage-connector">→</div>
+      <div class="stage stage-hired">
+        <span class="material-icons stage-icon">celebration</span>
+        <div class="stage-name">Hired!</div>
+        <div class="stage-desc">Welcome to the team</div>
+      </div>
+    </div>
+  </ng-container>
+
+</div>

@@ -1,0 +1,151 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Edit Profile</h1>
+      <p class="page-sub">Update your personal details. HR-managed fields are read-only.</p>
+    </div>
+    <button mat-stroked-button (click)="cancel()">
+      <span class="material-icons">arrow_back</span> Back
+    </button>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div class="skeleton-wrap" *ngIf="loading()">
+    <div class="skel skel-block" *ngFor="let i of [1,2,3]"></div>
+  </div>
+
+  <ng-container *ngIf="!loading()">
+
+    <!-- ── Read-only HR fields ─────────────────────────────────────────── -->
+    <div class="section-card">
+      <div class="section-title">
+        <span class="material-icons section-icon">lock</span>
+        HR-Managed Information
+        <span class="section-note">Contact HR to update these fields</span>
+      </div>
+      <div class="readonly-grid">
+        <div class="ro-item">
+          <span class="ro-label">Employee Code</span>
+          <span class="ro-value">{{ v(employee()?.employeeCode) }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Work Email</span>
+          <span class="ro-value">{{ v(employee()?.email) }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Designation</span>
+          <span class="ro-value">{{ v(employee()?.designation) }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Department</span>
+          <span class="ro-value">{{ v(employee()?.department) }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Employment Type</span>
+          <span class="ro-value">{{ v(employee()?.employmentType) }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Joining Date</span>
+          <span class="ro-value">{{ employee()?.joiningDate ? (employee()?.joiningDate | date:'dd MMM yyyy') : '—' }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Reporting Manager</span>
+          <span class="ro-value">{{ v(employee()?.reportingManagerName) }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Status</span>
+          <span class="ro-value">{{ v(employee()?.status) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Editable form ───────────────────────────────────────────────── -->
+    <form [formGroup]="form" (ngSubmit)="save()">
+
+      <!-- Personal Contact -->
+      <div class="section-card">
+        <div class="section-title">
+          <span class="material-icons section-icon">person</span>
+          Personal Contact
+        </div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Personal Email</mat-label>
+            <input matInput formControlName="personalEmail" type="email" placeholder="your@personal.com" />
+            <mat-error>Enter a valid email</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Phone Number</mat-label>
+            <input matInput formControlName="phone" placeholder="+91 98765 43210" />
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="section-card">
+        <div class="section-title">
+          <span class="material-icons section-icon">home</span>
+          Address
+        </div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-col">
+            <mat-label>Street Address</mat-label>
+            <input matInput formControlName="address" placeholder="123 Main Street" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>City</mat-label>
+            <input matInput formControlName="city" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>State / Province</mat-label>
+            <input matInput formControlName="state" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Postal Code</mat-label>
+            <input matInput formControlName="pinCode" />
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="section-card">
+        <div class="section-title">
+          <span class="material-icons section-icon">emergency</span>
+          Emergency Contact
+        </div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Contact Name</mat-label>
+            <input matInput formControlName="ecName" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Relationship</mat-label>
+            <input matInput formControlName="ecRelationship" placeholder="Spouse / Parent / Sibling" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Contact Phone</mat-label>
+            <input matInput formControlName="ecPhone" />
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Profile completion -->
+      <div class="completion-banner">
+        <div class="completion-bar-track">
+          <div class="completion-bar-fill" [style.width.%]="profileCompletion"></div>
+        </div>
+        <span class="completion-text">Profile {{ profileCompletion }}% complete</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="cancel()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || saving()">
+          <span class="material-icons spin" *ngIf="saving()">refresh</span>
+          <span *ngIf="!saving()">Save Changes</span>
+        </button>
+      </div>
+
+    </form>
+  </ng-container>
+</div>

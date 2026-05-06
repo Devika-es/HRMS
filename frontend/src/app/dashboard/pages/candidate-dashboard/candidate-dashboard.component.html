@@ -1,0 +1,86 @@
+<div class="dashboard-container">
+  <div class="candidate-hero">
+    <div class="hero-left">
+      <div class="tagline">Candidate Workspace</div>
+      <h1 class="hero-heading">{{ greeting }}, <span>{{ userName }}</span></h1>
+      <p class="hero-sub">
+        Browse openings, apply for roles, track interview rounds, and respond to your offer when one is released.
+      </p>
+      <div class="hero-actions">
+        <a routerLink="/recruitment/jobs" class="hero-cta primary-cta">
+          <span class="material-icons">search</span>
+          Explore Open Jobs
+        </a>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <span class="material-icons">fact_check</span>
+      <div class="panel-value">{{ applicationSummary }}</div>
+      <div class="panel-hint">{{ primaryApplication?.nextRound || 'Apply to begin your hiring journey' }}</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <section class="panel">
+      <div class="panel-header">
+        <span class="material-icons">work_outline</span>
+        <h2>Open Jobs</h2>
+      </div>
+      <div class="job-list" *ngIf="!loading && openJobs.length > 0">
+        <a class="job-item" routerLink="/recruitment/jobs" *ngFor="let job of openJobs">
+          <div>
+            <strong>{{ job.title }}</strong>
+            <span>{{ job.description || job.requirements || 'View role details and apply' }}</span>
+          </div>
+          <span class="material-icons">chevron_right</span>
+        </a>
+      </div>
+      <div class="empty-state" *ngIf="!loading && openJobs.length === 0">No open jobs right now.</div>
+      <div class="skeleton-list" *ngIf="loading">
+        <div class="skeleton" *ngFor="let i of [1,2,3]"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <span class="material-icons">timeline</span>
+        <h2>My Applications</h2>
+      </div>
+      <div class="application-card" *ngIf="primaryApplication; else noApplications">
+        <div class="application-role">{{ primaryApplication.jobTitle }}</div>
+        <div class="application-stage">{{ primaryApplication.stage }}</div>
+        <div class="application-note">{{ primaryApplication.nextRound }}</div>
+      </div>
+      <ng-template #noApplications>
+        <div class="empty-state">No application submitted yet.</div>
+      </ng-template>
+    </section>
+  </div>
+
+  <section class="panel offer-panel" *ngIf="offerVisible">
+    <div>
+      <div class="panel-header compact">
+        <span class="material-icons">description</span>
+        <h2>Offer Letter</h2>
+      </div>
+      <p>{{ primaryApplication?.offerStatus }}</p>
+      <p class="offer-meta" *ngIf="primaryApplication?.offeredCTC || primaryApplication?.joiningDate">
+        <span *ngIf="primaryApplication?.offeredCTC">CTC: {{ primaryApplication?.offeredCTC | currencyInr }}</span>
+        <span *ngIf="primaryApplication?.joiningDate">Joining: {{ primaryApplication?.joiningDate | date:'dd MMM yyyy' }}</span>
+      </p>
+    </div>
+    <div class="offer-actions" *ngIf="canRespondToOffer(primaryApplication)">
+      <button type="button" class="decision accept" (click)="respondOffer(primaryApplication!, true)">Accept</button>
+      <button type="button" class="decision decline" (click)="respondOffer(primaryApplication!, false)">Decline</button>
+    </div>
+  </section>
+
+  <div class="section-title">Selection Journey</div>
+  <div class="pipeline-stages">
+    <div class="stage" *ngFor="let stage of stages" [class.done]="stage.state === 'done'" [class.current]="stage.state === 'current'">
+      <span class="material-icons stage-icon">{{ stage.icon }}</span>
+      <div class="stage-name">{{ stage.name }}</div>
+      <div class="stage-desc">{{ stage.description }}</div>
+    </div>
+  </div>
+</div>

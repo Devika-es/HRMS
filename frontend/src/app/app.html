@@ -1,0 +1,15 @@
+<ng-container *ngIf="isLoggedIn$ | async; else authOutlet">
+  <app-navbar (toggleSidebar)="sidebarOpen = !sidebarOpen"></app-navbar>
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav [opened]="sidebarOpen" mode="side" class="sidenav">
+      <app-sidebar [opened]="sidebarOpen"></app-sidebar>
+    </mat-sidenav>
+    <mat-sidenav-content class="main-content">
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</ng-container>
+
+<ng-template #authOutlet>
+  <router-outlet></router-outlet>
+</ng-template>

@@ -1,0 +1,156 @@
+<div class="auth-page">
+
+  <!-- ── Left branding panel ─────────────────────────────── -->
+  <div class="brand-panel">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="brand-content">
+      <div class="logo-wrap">
+        <div class="logo-icon-box">
+          <span class="material-icons logo-icon">hub</span>
+        </div>
+        <div class="logo-text-wrap">
+          <span class="logo-name">PeopleCore</span>
+          <span class="logo-tag">HRMS</span>
+        </div>
+      </div>
+
+      <div class="brand-tagline">Start your<br>journey with us.</div>
+      <p class="brand-desc">
+        Join PeopleCore and take the first step toward your next career opportunity. Create your account in seconds.
+      </p>
+
+      <!-- Steps -->
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <div class="step-title">Create your account</div>
+            <div class="step-sub">Fill in your basic details</div>
+          </div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <div class="step-title">Browse open positions</div>
+            <div class="step-sub">Find roles matching your skills</div>
+          </div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <div class="step-title">Apply & get hired</div>
+            <div class="step-sub">Track your application journey</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trust-line">
+        <span class="material-icons trust-icon">verified_user</span>
+        Enterprise-grade security · RSA-256 encrypted
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right form panel ────────────────────────────────── -->
+  <div class="form-panel">
+    <div class="form-card">
+
+      <div class="form-header">
+        <div class="form-logo-sm">
+          <span class="material-icons">hub</span>
+        </div>
+        <div>
+          <h2>Create Account</h2>
+          <p>Join PeopleCore today — it's free</p>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="name-row">
+          <div class="field-wrap">
+            <div class="field-label">First Name</div>
+            <div class="input-box" [class.invalid]="form.get('firstName')?.invalid && form.get('firstName')?.touched">
+              <span class="material-icons input-icon">person_outline</span>
+              <input formControlName="firstName" type="text" placeholder="Ravi" />
+            </div>
+          </div>
+          <div class="field-wrap">
+            <div class="field-label">Last Name</div>
+            <div class="input-box" [class.invalid]="form.get('lastName')?.invalid && form.get('lastName')?.touched">
+              <span class="material-icons input-icon">person_outline</span>
+              <input formControlName="lastName" type="text" placeholder="Kumar" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field-label" style="margin-top:14px">Email Address</div>
+        <div class="input-box" [class.invalid]="form.get('email')?.invalid && form.get('email')?.touched">
+          <span class="material-icons input-icon">alternate_email</span>
+          <input formControlName="email" type="email" placeholder="you@company.com" autocomplete="email" />
+        </div>
+        <div class="field-err" *ngIf="form.get('email')?.hasError('email') && form.get('email')?.touched">
+          Enter a valid email address
+        </div>
+
+        <div class="field-label" style="margin-top:14px">Phone Number <span class="optional">(optional)</span></div>
+        <div class="input-box">
+          <span class="material-icons input-icon">phone</span>
+          <input formControlName="phoneNumber" type="tel" placeholder="+91 98765 43210" />
+        </div>
+
+        <div class="field-label" style="margin-top:14px">Password</div>
+        <div class="input-box" [class.invalid]="form.get('password')?.invalid && form.get('password')?.touched">
+          <span class="material-icons input-icon">lock_outline</span>
+          <input formControlName="password" [type]="hide ? 'password' : 'text'" placeholder="Min 8 chars, uppercase, number, symbol" />
+          <button type="button" class="eye-btn" (click)="hide = !hide" tabindex="-1">
+            <span class="material-icons">{{ hide ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+        <div class="field-err" *ngIf="form.get('password')?.hasError('minlength') && form.get('password')?.touched">
+          Password must be at least 8 characters
+        </div>
+
+        <div class="field-label" style="margin-top:14px">Confirm Password</div>
+        <div class="input-box" [class.invalid]="form.hasError('passwordMismatch') && form.get('confirmPassword')?.touched">
+          <span class="material-icons input-icon">lock_reset</span>
+          <input formControlName="confirmPassword" [type]="hide ? 'password' : 'text'" placeholder="Re-enter password" />
+        </div>
+        <div class="field-err" *ngIf="form.hasError('passwordMismatch') && form.get('confirmPassword')?.touched">
+          Passwords do not match
+        </div>
+
+        <!-- Password strength indicator -->
+        <div class="strength-row" *ngIf="form.get('password')?.value">
+          <div class="strength-bar" [class.active]="passwordStrength >= 1"></div>
+          <div class="strength-bar" [class.active]="passwordStrength >= 2"></div>
+          <div class="strength-bar" [class.active]="passwordStrength >= 3"></div>
+          <div class="strength-bar" [class.active]="passwordStrength >= 4"></div>
+          <span class="strength-label" [ngClass]="strengthClass">{{ strengthLabel }}</span>
+        </div>
+
+        <button class="btn-primary" type="submit" [disabled]="form.invalid || loading" style="margin-top:24px">
+          <span class="material-icons btn-spin" *ngIf="loading">refresh</span>
+          <ng-container *ngIf="!loading">
+            Create Account <span class="material-icons btn-arrow">arrow_forward</span>
+          </ng-container>
+        </button>
+
+      </form>
+
+      <div class="divider"><span>or</span></div>
+
+      <div class="register-row">
+        Already have an account?
+        <a routerLink="/auth/login">Sign in →</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>

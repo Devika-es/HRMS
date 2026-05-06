@@ -1,0 +1,151 @@
+<div class="dashboard-container">
+
+  <!-- Hero Banner -->
+  <div class="hero-banner">
+    <div class="hero-left">
+      <div class="hero-greeting">{{ greeting }}</div>
+      <div class="hero-name">{{ userName }}</div>
+      <div class="hero-role-badge">
+        <span class="material-icons badge-icon">verified</span>
+        Recruitment Dashboard
+      </div>
+    </div>
+    <span class="material-icons hero-bg-icon">groups</span>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon-wrap red-bg">
+        <span class="material-icons red-icon">work_outline</span>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ loading ? '—' : openPositions }}</div>
+        <div class="stat-label">Open Positions</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap blue-bg">
+        <span class="material-icons blue-icon">people</span>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ loading ? '—' : totalApplications }}</div>
+        <div class="stat-label">Total Applications</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap purple-bg">
+        <span class="material-icons purple-icon">assignment</span>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ loading ? '—' : pendingRequisitions }}</div>
+        <div class="stat-label">Pending Requisitions</div>
+      </div>
+    </div>
+    <div class="stat-card clickable" routerLink="/recruitment/pipeline">
+      <div class="stat-icon-wrap teal-bg">
+        <span class="material-icons teal-icon">view_kanban</span>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">Pipeline</div>
+        <div class="stat-label">Track Candidates</div>
+      </div>
+      <span class="material-icons stat-arrow">chevron_right</span>
+    </div>
+  </div>
+
+  <div class="quick-actions-row">
+    <a routerLink="/recruitment/requisitions" class="quick-action">
+      <span class="material-icons">assignment_add</span>
+      <div>
+        <strong>Requisitions</strong>
+        <span>Review and create hiring requests</span>
+      </div>
+    </a>
+    <a routerLink="/recruitment/jobs" class="quick-action">
+      <span class="material-icons">work_outline</span>
+      <div>
+        <strong>Open Jobs</strong>
+        <span>Publish roles and view job details</span>
+      </div>
+    </a>
+    <a routerLink="/leave/apply" class="quick-action">
+      <span class="material-icons">event_available</span>
+      <div>
+        <strong>Apply Leave</strong>
+        <span>Submit your own leave request</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- Pipeline Summary -->
+  <div class="section-panel" *ngIf="!loading">
+    <div class="panel-header">
+      <span class="material-icons panel-icon">bar_chart</span>
+      <span class="panel-title">Pipeline Summary</span>
+    </div>
+    <div class="pipeline-bars">
+      <div class="pipeline-bar-item" *ngFor="let stage of pipeline">
+        <div class="pipeline-bar-label">{{ stage.label }}</div>
+        <div class="pipeline-bar-track">
+          <div class="pipeline-bar-fill"
+               [style.width.%]="(stage.count / maxPipelineCount) * 100"
+               [style.background]="stage.color">
+          </div>
+        </div>
+        <div class="pipeline-bar-count" [style.color]="stage.color">{{ stage.count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Job Cards -->
+  <div class="section-header-row">
+    <div class="section-title">Open Positions</div>
+    <a routerLink="/recruitment/pipeline" class="add-candidate-btn">
+      <span class="material-icons">person_add</span>
+      Add Candidate
+    </a>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div class="jobs-skeleton" *ngIf="loading">
+    <div class="job-skeleton" *ngFor="let i of [1,2,3]"></div>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!loading && jobs.length === 0">
+    <span class="material-icons empty-icon">work_off</span>
+    <div class="empty-title">No open positions</div>
+    <div class="empty-sub">Create a job requisition to start hiring</div>
+    <a routerLink="/recruitment/requisitions" class="empty-btn">
+      <span class="material-icons">add</span> Create Requisition
+    </a>
+  </div>
+
+  <!-- Job list -->
+  <div class="jobs-list" *ngIf="!loading && jobs.length > 0">
+    <div class="job-card" *ngFor="let job of jobs">
+      <div class="job-card-left">
+        <div class="job-icon-wrap">
+          <span class="material-icons">work</span>
+        </div>
+        <div class="job-info">
+          <div class="job-title">{{ job.title }}</div>
+          <div class="job-meta">
+            <span *ngIf="job.department" class="job-dept">{{ job.department }}</span>
+            <span class="job-closing">Closes: {{ formatDate(job.closingDate) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="job-card-right">
+        <div class="job-applicants">
+          <span class="material-icons">people</span>
+          {{ job.totalApplicants }} applicant{{ job.totalApplicants !== 1 ? 's' : '' }}
+        </div>
+        <div class="job-status-badge open">{{ job.status }}</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+

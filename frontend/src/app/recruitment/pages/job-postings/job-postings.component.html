@@ -1,0 +1,133 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Job Postings</h1>
+    <button mat-flat-button color="primary" (click)="showForm = !showForm" *ngIf="canPostJob">
+      <span class="material-icons">{{ showForm ? 'close' : 'add' }}</span>
+      {{ showForm ? 'Cancel' : 'Post a Job' }}
+    </button>
+  </div>
+
+  <!-- Post job form (HR/Admin only) -->
+  <mat-card *ngIf="showForm && canPostJob" class="form-card">
+    <mat-card-header><mat-card-title>Create Job Posting</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="createJob()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Job Title *</mat-label>
+          <input matInput formControlName="title" placeholder="e.g. Senior Software Engineer" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Department *</mat-label>
+          <input matInput formControlName="department" placeholder="e.g. Engineering" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Job Description *</mat-label>
+          <textarea matInput formControlName="description" rows="3" placeholder="Describe the role and responsibilities"></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Requirements *</mat-label>
+          <textarea matInput formControlName="requirements" rows="2" placeholder="e.g. 3+ years experience, React, Node.js"></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Preferred Skills</mat-label>
+          <input matInput formControlName="preferredSkills" placeholder="e.g. Docker, AWS (optional)" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Application Deadline</mat-label>
+          <input matInput [matDatepicker]="dp" formControlName="applicationDeadline" />
+          <mat-datepicker-toggle matSuffix [for]="dp"></mat-datepicker-toggle>
+          <mat-datepicker #dp></mat-datepicker>
+        </mat-form-field>
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Post Job</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading spinner -->
+  <app-loading-spinner [loading]="loading()"></app-loading-spinner>
+
+  <!-- Error state -->
+  <div class="error-state" *ngIf="!loading() && errorMsg()">
+    <span class="material-icons error-icon">cloud_off</span>
+    <p>{{ errorMsg() }}</p>
+    <button mat-flat-button color="primary" (click)="load()">
+      <span class="material-icons">refresh</span> Retry
+    </button>
+  </div>
+
+  <!-- Job list -->
+  <div class="jobs-grid" *ngIf="!loading() && !errorMsg()">
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="jobs().length === 0">
+      <span class="material-icons empty-icon">work_off</span>
+      <p>No open positions right now. Please check back later.</p>
+    </div>
+
+    <!-- Job cards -->
+    <mat-card *ngFor="let job of jobs()" class="job-card" [class.expanded]="isExpanded(job)">
+      <mat-card-content>
+        <div class="job-row">
+          <div class="job-icon-wrap">
+            <span class="material-icons">work_outline</span>
+          </div>
+          <div class="job-info">
+            <div class="job-title">{{ job.title }}</div>
+            <div class="job-desc">{{ jobSummary(job) }}</div>
+            <div class="job-meta">
+              <span><span class="material-icons tiny">apartment</span> {{ jobDepartment(job) }}</span>
+              <span><span class="material-icons tiny">place</span> {{ jobLocation(job) }}</span>
+              <span><span class="material-icons tiny">trending_up</span> {{ jobExperience(job) }}</span>
+              <span *ngIf="job.requirements"><span class="material-icons tiny">code</span> {{ job.requirements }}</span>
+              <span *ngIf="job.closingDate"><span class="material-icons tiny">event</span> Closes {{ job.closingDate | dateFormat }}</span>
+              <span><span class="material-icons tiny">people</span> {{ job.totalApplicants ?? 0 }} applicants</span>
+            </div>
+          </div>
+          <div class="job-right">
+            <span class="status-badge" [ngClass]="getStatusClass(job.status)">{{ job.status }}</span>
+            <button mat-stroked-button class="details-btn" (click)="toggleDetails(job)">
+              <span class="material-icons">{{ isExpanded(job) ? 'expand_less' : 'visibility' }}</span>
+              {{ isExpanded(job) ? 'Hide' : 'Details' }}
+            </button>
+            <button mat-flat-button class="apply-btn" *ngIf="canApply" (click)="apply(job)">
+              <span class="material-icons">send</span> Apply
+            </button>
+          </div>
+        </div>
+
+        <!-- Expanded details -->
+        <div class="job-details" *ngIf="isExpanded(job)">
+          <div class="details-grid">
+            <div>
+              <span>Role Overview</span>
+              <p>{{ job.description || 'The hiring team will share a detailed role brief during screening.' }}</p>
+            </div>
+            <div>
+              <span>Responsibilities</span>
+              <p>{{ job.responsibilities || 'Own assigned work, collaborate with the team, and deliver role-specific outcomes.' }}</p>
+            </div>
+            <div>
+              <span>Requirements</span>
+              <p>{{ job.requirements || job.requiredSkills || 'Relevant experience, communication skills, and readiness for the selection process.' }}</p>
+            </div>
+            <div>
+              <span>Hiring Process</span>
+              <p>Application review → Screening → Interview rounds → Offer → Onboarding</p>
+            </div>
+          </div>
+          <div class="skill-row" *ngIf="jobSkills(job).length > 0">
+            <span class="skill-chip" *ngFor="let skill of jobSkills(job)">{{ skill }}</span>
+          </div>
+          <div class="apply-row" *ngIf="canApply">
+            <button mat-flat-button class="apply-btn-lg" (click)="apply(job)">
+              <span class="material-icons">send</span> Apply for this Role
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>

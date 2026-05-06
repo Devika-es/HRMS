@@ -1,0 +1,22 @@
+.sidenav-container {
+  height: calc(100vh - 64px);
+  margin-top: 64px;
+}
+
+.sidenav {
+  width: 240px;
+  background: #0f172a;
+  border-right: none;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+}
+
+.main-content {
+  background: #f0f2f5;
+  min-height: 100%;
+  overflow-y: auto;
+}
+
+/* Remove Material sidenav default border */
+.mat-drawer {
+  border-right: none !important;
+}
